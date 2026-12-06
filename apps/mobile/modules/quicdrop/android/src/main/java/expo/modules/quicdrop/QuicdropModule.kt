@@ -1,0 +1,71 @@
+package expo.modules.quicdrop
+
+import android.content.Context
+import android.net.wifi.WifiManager
+import expo.modules.kotlin.exception.CodedException
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import org.json.JSONObject
+import uniffi.qd_mobile.MobileConfig
+import uniffi.qd_mobile.start as startDaemon
+import uniffi.qd_mobile.stop as stopDaemon
+
+class QuicdropStartFailed(message: String) : CodedException(message)
+
+/**
+ * Owns the Rust daemon: mDNS needs a multicast lock, and the daemon must outlive a reload of
+ * the JavaScript bundle. The app talks to it over loopback HTTP with the returned token.
+ */
+class QuicdropModule : Module() {
+  private var multicastLock: WifiManager.MulticastLock? = null
+
+  private fun acquireMulticastLock() {
+    if (multicastLock != null) return
+    val context: Context = appContext.reactContext ?: return
+    val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
+    multicastLock = wifi.createMulticastLock("quicdrop-mdns").apply {
+      setReferenceCounted(false)
+      acquire()
+    }
+  }
+
+  private fun releaseMulticastLock() {
+    multicastLock?.let { if (it.isHeld) it.release() }
+    multicastLock = null
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("Quicdrop")
+
+    AsyncFunction("start") { configJson: String ->
+      val json = JSONObject(configJson)
+      acquireMulticastLock()
+      val config = MobileConfig(
+        outDir = json.getString("outDir"),
+        name = json.optString("name", ""),
+        policy = json.optString("policy", "ask"),
+        configDir = json.optString("configDir").ifEmpty { null },
+      )
+      try {
+        val daemon = startDaemon(config)
+        JSONObject()
+          .put("addr", daemon.addr)
+          .put("token", daemon.token)
+          .put("outDir", config.outDir)
+          .toString()
+      } catch (error: Exception) {
+        throw QuicdropStartFailed(error.message ?: "cannot start the daemon")
+      }
+    }
+
+    AsyncFunction("stop") {
+      stopDaemon()
+      releaseMulticastLock()
+    }
+
+    OnDestroy {
+      stopDaemon()
+      releaseMulticastLock()
+    }
+  }
+}

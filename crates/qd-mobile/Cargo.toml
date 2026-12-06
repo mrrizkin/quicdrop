@@ -1,0 +1,26 @@
+[package]
+name = "qd-mobile"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Native daemon entry point embedded by the QuicDrop mobile apps"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+
+[features]
+cli = ["uniffi/cli"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[dependencies]
+qd-core = { path = "../qd-core" }
+qd-daemon = { path = "../qd-daemon" }
+thiserror = "2"
+tokio.workspace = true
+uniffi = "0.33"

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/qd-core", "crates/qd", "crates/qd-daemon", "apps/desktop"]
+members = ["crates/qd-core", "crates/qd", "crates/qd-daemon", "crates/qd-mobile", "apps/desktop"]
 resolver = "2"
 
 [workspace.package]

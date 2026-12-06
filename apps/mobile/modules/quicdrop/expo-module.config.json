@@ -1,0 +1,16 @@
+{
+  "platforms": [
+    "android",
+    "apple"
+  ],
+  "apple": {
+    "modules": [
+      "QuicdropModule"
+    ]
+  },
+  "android": {
+    "modules": [
+      "expo.modules.quicdrop.QuicdropModule"
+    ]
+  }
+}

@@ -37,6 +37,15 @@ export function downloadDirectory(): string {
   return dir.uri.replace('file://', '');
 }
 
+/** Identity, trust, and daemon metadata live beside the downloads, inside the sandbox. */
+export function stateDirectory(): string {
+  const dir = new Directory(Paths.document, 'QuicDropState');
+  if (!dir.exists) {
+    dir.create({ intermediates: true });
+  }
+  return dir.uri.replace('file://', '');
+}
+
 let current: Backend | null = null;
 
 export async function createBackend(options?: { name?: string; policy?: string }): Promise<Backend> {
@@ -49,6 +58,7 @@ export async function createBackend(options?: { name?: string; policy?: string }
       outDir,
       name: options?.name || DEFAULT_NAME,
       policy: options?.policy || 'ask',
+      configDir: stateDirectory(),
     };
     const raw = await native.start(JSON.stringify(config));
     const parsed = JSON.parse(raw) as StartResult;

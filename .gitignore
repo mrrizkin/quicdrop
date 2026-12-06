@@ -1,7 +1,5 @@
 /target
 /apps/desktop/target
-/apps/desktop/target
-/apps/desktop/target
 *.pem
 .env
 /dist
