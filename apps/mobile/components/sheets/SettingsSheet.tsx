@@ -1,0 +1,212 @@
+import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+
+import { shortId, timeAgo } from '../../lib/format';
+import { radius, space, type, type Palette } from '../../lib/theme';
+import type { ConfigView, Policy, Status, TrustedPeer } from '../../lib/types';
+import { Avatar, Button, Sheet } from '../ui';
+import { Choice, Label, Row, inputStyle, sectionTitle } from './shared';
+
+export function SettingsSheet({
+  visible,
+  onClose,
+  palette,
+  status,
+  config,
+  trust,
+  onSave,
+  onClearHistory,
+  onForget,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  palette: Palette;
+  status: Status | null;
+  config: ConfigView | null;
+  trust: TrustedPeer[];
+  onSave: (patch: { name?: string; policy?: Policy; concurrency?: number }) => Promise<void>;
+  onClearHistory: () => void;
+  onForget: (deviceId: string) => void;
+}) {
+  const [name, setName] = useState(status?.name ?? '');
+  const [policy, setPolicy] = useState<Policy>(config?.policy ?? 'ask');
+  const [concurrency, setConcurrency] = useState(config?.concurrency ?? 8);
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    setName(status?.name ?? '');
+    setPolicy(config?.policy ?? 'ask');
+    setConcurrency(config?.concurrency ?? 8);
+    setNote(null);
+  }, [visible, status?.name, config?.policy, config?.concurrency]);
+
+  const addresses = useMemo(() => status?.local_addrs ?? [], [status?.local_addrs]);
+
+  const save = async () => {
+    setSaving(true);
+    await onSave({ name: name.trim() || undefined, policy, concurrency });
+    setSaving(false);
+    setNote('Saved');
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  return (
+    <Sheet visible={visible} onClose={onClose} palette={palette} title="Settings">
+      <View style={{ gap: space.xl, paddingBottom: space.lg }}>
+        <View style={{ gap: space.sm }}>
+          <Text style={sectionTitle(palette)}>Device</Text>
+          <Label palette={palette}>Name</Label>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="This device"
+            placeholderTextColor={palette.textFaint}
+            maxLength={48}
+            style={inputStyle(palette)}
+          />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: type.small, color: palette.textMuted }}>
+              id {status?.short_id || shortId(status?.device_id ?? '')}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void Clipboard.setStringAsync(status?.device_id ?? '');
+                setNote('Device id copied');
+              }}
+              style={{ paddingHorizontal: 8, paddingVertical: 4 }}
+            >
+              <Text style={{ fontSize: type.small, color: palette.accent, fontWeight: '600' }}>Copy</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Text style={sectionTitle(palette)}>Receiving</Text>
+          <Label palette={palette}>Unknown devices</Label>
+          <Choice
+            options={[
+              { value: 'ask', label: 'Ask' },
+              { value: 'auto', label: 'Accept' },
+              { value: 'deny', label: 'Reject' },
+            ]}
+            value={policy}
+            onChange={(value) => setPolicy(value as Policy)}
+            palette={palette}
+          />
+          <Text style={{ fontSize: type.small, color: palette.textFaint, lineHeight: 17 }}>
+            {policy === 'ask'
+              ? 'Approve every transfer from a device that is not trusted.'
+              : policy === 'auto'
+                ? 'Accept files from any device on the network.'
+                : 'Refuse files from any device that is not trusted.'}
+          </Text>
+          <Text style={{ fontSize: type.small, color: palette.textMuted }}>
+            Saving to {config?.out_dir ?? status?.out_dir ?? '—'}
+          </Text>
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Text style={sectionTitle(palette)}>Network</Text>
+          <Label palette={palette}>Parallel streams</Label>
+          <Choice
+            options={[2, 4, 8, 12, 16].map((value) => ({ value, label: String(value) }))}
+            value={concurrency}
+            onChange={setConcurrency}
+            palette={palette}
+          />
+          <Text style={{ fontSize: type.small, color: palette.textMuted }}>
+            QUIC udp/{status?.quic_port ?? '—'} · discovery udp/{status?.discovery_port ?? '—'}
+          </Text>
+          {addresses.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {addresses.map((ip) => (
+                <Pressable
+                  key={ip}
+                  accessibilityRole="button"
+                  onPress={() => {
+                    void Clipboard.setStringAsync(`${ip}:${status?.quic_port ?? ''}`);
+                    setNote(`Copied ${ip}`);
+                  }}
+                  style={{
+                    paddingHorizontal: 9,
+                    paddingVertical: 5,
+                    borderRadius: 7,
+                    backgroundColor: palette.surface,
+                    borderWidth: 1,
+                    borderColor: palette.border,
+                  }}
+                >
+                  <Text style={{ fontSize: type.tiny, color: palette.textMuted }}>{ip}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Text style={sectionTitle(palette)}>Trusted devices</Text>
+          {trust.length === 0 ? (
+            <Text style={{ fontSize: type.small, color: palette.textMuted }}>None yet.</Text>
+          ) : (
+            <View style={{ backgroundColor: palette.surface, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border }}>
+              {trust.map((peer) => (
+                <View
+                  key={peer.device_id}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 10,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                  }}
+                >
+                  <Avatar name={peer.name} seed={peer.device_id} size={28} palette={palette} />
+                  <View style={{ flex: 1 }}>
+                    <Text numberOfLines={1} style={{ fontSize: type.body, color: palette.text }}>
+                      {peer.name}
+                    </Text>
+                    <Text style={{ fontSize: type.tiny, color: palette.textMuted }}>
+                      {timeAgo(peer.last_seen ?? 0)}
+                    </Text>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Forget ${peer.name}`}
+                    hitSlop={10}
+                    onPress={() => onForget(peer.device_id)}
+                  >
+                    <Ionicons name="trash-outline" size={16} color={palette.textFaint} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Text style={sectionTitle(palette)}>History</Text>
+          <Row icon="trash-outline" label="Clear finished transfers" palette={palette} tone="danger" onPress={onClearHistory} />
+        </View>
+
+        <View style={{ gap: 4 }}>
+          <Text style={sectionTitle(palette)}>About</Text>
+          <Row icon="information-circle-outline" label="Version" value={status?.version ?? '—'} palette={palette} />
+          <Row icon="phone-portrait-outline" label="Platform" value={status?.platform ?? '—'} palette={palette} />
+          <Row icon="folder-outline" label="Config" value={status?.config_dir ?? '—'} palette={palette} />
+        </View>
+      </View>
+
+      {note ? <Text style={{ color: palette.success, fontSize: type.small, marginBottom: 8 }}>{note}</Text> : null}
+      <Button label="Save changes" onPress={save} loading={saving} palette={palette} />
+      <View style={{ height: space.sm }} />
+      <Button label="Close" variant="ghost" onPress={onClose} palette={palette} />
+    </Sheet>
+  );
+}
+

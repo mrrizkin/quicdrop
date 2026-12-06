@@ -4,7 +4,6 @@ mod api;
 mod app;
 mod assets;
 mod daemon;
-mod modals;
 mod model;
 mod render;
 mod theme;
