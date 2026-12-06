@@ -243,11 +243,12 @@ impl AppView {
         self.toast(format!("{label} copied"), ToastTone::Good, cx);
     }
 
-    pub fn toggle_theme(&mut self, cx: &mut Context<Self>) {
+    pub fn toggle_theme(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.prefs.theme = self.prefs.theme.next();
         self.prefs.save();
-        self.palette = Palette::for_mode(self.prefs.theme.mode());
-        theme::apply(self.prefs.theme.mode(), cx);
+        let mode = self.prefs.theme.resolve(window);
+        self.palette = Palette::for_mode(mode);
+        theme::apply(mode, Some(window), cx);
         cx.notify();
     }
     pub fn sync_filter(&mut self, cx: &mut Context<Self>) {

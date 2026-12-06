@@ -1,7 +1,7 @@
 //! Colour tokens and theme wiring. Values mirror the CSS tokens the old webview used, so the
 //! GPUI window keeps the same look in both modes.
 
-use gpui::{rgb, App, Hsla};
+use gpui::{rgb, App, Hsla, Window, WindowAppearance};
 use gpui_component::theme::ThemeMode;
 use gpui_component::theme::{Theme, ThemeColor};
 
@@ -33,21 +33,32 @@ impl ThemePref {
         }
     }
 
-    pub fn mode(self) -> ThemeMode {
+    /// Whether the window should follow the desktop's colour scheme.
+    pub fn is_system(self) -> bool {
+        matches!(self, Self::System)
+    }
+
+    /// Resolve to a concrete mode, reading the desktop's colour scheme for `System`.
+    ///
+    /// On Linux the scheme comes from the XDG desktop portal, so a portal-less session reports
+    /// light; `QUICDROP_THEME=light|dark` overrides that for such sessions.
+    pub fn resolve(self, window: &Window) -> ThemeMode {
+        if let Ok(forced) = std::env::var("QUICDROP_THEME") {
+            match forced.trim().to_ascii_lowercase().as_str() {
+                "dark" => return ThemeMode::Dark,
+                "light" => return ThemeMode::Light,
+                _ => {}
+            }
+        }
         match self {
-            Self::System => system_mode(),
+            Self::System => match window.appearance() {
+                WindowAppearance::Dark | WindowAppearance::VibrantDark => ThemeMode::Dark,
+                _ => ThemeMode::Light,
+            },
             Self::Light => ThemeMode::Light,
             Self::Dark => ThemeMode::Dark,
         }
     }
-}
-
-fn system_mode() -> ThemeMode {
-    // Follow the desktop environment's colour-scheme hint, defaulting to light.
-    if std::env::var("QUICDROP_DARK").is_ok() {
-        return ThemeMode::Dark;
-    }
-    ThemeMode::Light
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -175,9 +186,9 @@ impl Palette {
 }
 
 /// Switch the gpui-component theme and overlay the QuicDrop tokens on top.
-pub fn apply(mode: ThemeMode, cx: &mut App) {
+pub fn apply(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
     let palette = Palette::for_mode(mode);
-    Theme::change(mode, None, cx);
+    Theme::change(mode, window, cx);
     let theme = Theme::global_mut(cx);
     theme.colors = ThemeColor {
         accent: palette.sel,

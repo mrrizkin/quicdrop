@@ -111,6 +111,7 @@ pub enum ToastTone {
     Bad,
 }
 pub struct AppView {
+    appearance: Option<gpui::Subscription>,
     pub daemon: Arc<Daemon>,
     pub rpc: Rpc,
     pub status: Status,
@@ -146,9 +147,27 @@ pub struct AppView {
 }
 
 impl AppView {
+    /// Follow the desktop's colour scheme while the theme preference is `System`.
+    pub fn watch_appearance(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let handle = cx.entity().downgrade();
+        self.appearance = Some(window.observe_window_appearance(move |window, cx| {
+            let _ = handle.update(cx, |this, cx| {
+                if !this.prefs.theme.is_system() {
+                    return;
+                }
+                let mode = crate::theme::ThemePref::System.resolve(window);
+                this.palette = Palette::for_mode(mode);
+                crate::theme::apply(mode, Some(window), cx);
+                cx.notify();
+            });
+        }));
+    }
+
     pub fn new(backend: Backend, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let prefs = Prefs::load();
-        let palette = Palette::for_mode(prefs.theme.mode());
+        let mode = prefs.theme.resolve(window);
+        let palette = Palette::for_mode(mode);
+        crate::theme::apply(mode, Some(window), cx);
         let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter files"));
         let link_label = cx.new(|cx| InputState::new(window, cx));
         let manual = prefs.addresses.clone();
@@ -173,6 +192,7 @@ impl AppView {
             config: ConfigView::default(),
             prefs,
             palette,
+            appearance: None,
             speeds: SpeedTracker::default(),
             filter,
             link_label,

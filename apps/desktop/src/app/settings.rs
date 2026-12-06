@@ -57,8 +57,9 @@ impl AppView {
         self.prefs.probe_interval_secs = probe_interval;
         self.prefs.probe_concurrency = probe_concurrency;
         self.prefs.save();
-        self.palette = Palette::for_mode(theme_pref.mode());
-        theme::apply(theme_pref.mode(), cx);
+        let mode = theme_pref.resolve(window);
+        self.palette = Palette::for_mode(mode);
+        theme::apply(mode, Some(window), cx);
         self.next_probe_at = Instant::now();
 
         let body = json!({

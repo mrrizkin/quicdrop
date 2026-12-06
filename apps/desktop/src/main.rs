@@ -39,8 +39,6 @@ fn main() {
 
     app.run(move |cx: &mut App| {
         gpui_component::init(cx);
-        let prefs = model::Prefs::load();
-        theme::apply(prefs.theme.mode(), cx);
 
         let bounds = Bounds::centered(None, size(px(1060.), px(740.)), cx);
         let options = WindowOptions {
@@ -55,6 +53,7 @@ fn main() {
         let backend = backend_for_window(backend);
         let opened = cx.open_window(options, move |window, cx| {
             let view = cx.new(|cx| app::AppView::new(backend, window, cx));
+            view.update(cx, |view, cx| view.watch_appearance(window, cx));
             cx.new(|cx| gpui_component::Root::new(view, window, cx))
         });
         if let Err(error) = opened {

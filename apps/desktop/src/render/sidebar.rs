@@ -121,7 +121,7 @@ impl AppView {
                             palette.text2,
                             palette.sel,
                         )
-                        .on_click(cx.listener(|this, _, _, cx| this.toggle_theme(cx))),
+                        .on_click(cx.listener(|this, _, window, cx| this.toggle_theme(window, cx))),
                     ),
             )
             .child(
