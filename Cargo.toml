@@ -1,6 +1,5 @@
 [workspace]
-members = ["crates/qd-core", "crates/qd", "crates/qd-daemon"]
-exclude = ["apps/desktop"]
+members = ["crates/qd-core", "crates/qd", "crates/qd-daemon", "apps/desktop"]
 resolver = "2"
 
 [workspace.package]
@@ -16,6 +15,10 @@ serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# See vendor/xattr/README.quicdrop.md for why this crate is patched.
+[patch.crates-io]
+xattr = { path = "vendor/xattr" }
 
 [profile.release]
 lto = "thin"
