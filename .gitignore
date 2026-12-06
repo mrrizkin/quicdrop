@@ -1,5 +1,7 @@
 /target
 /apps/desktop/target
+/apps/desktop/target
+/apps/desktop/target
 *.pem
 .env
 /dist
@@ -9,9 +11,16 @@
 /packaging/arch/*.tar.gz
 /packaging/arch/src
 *.pkg.tar.zst
-/apps/desktop/gen
-/apps/desktop/binaries
 /packaging/aur/*/src
 /packaging/aur/*/pkg
 /packaging/aur/*/*.tar.gz
 /packaging/aur/*/*.deb
+/apps/mobile/node_modules
+/apps/mobile/.expo
+/apps/mobile/dist
+/apps/mobile/android
+/apps/mobile/ios
+/apps/mobile/expo-env.d.ts
+/crates/qd-mobile/target
+/crates/qd-mobile/*.so
+/crates/qd-mobile/generated
