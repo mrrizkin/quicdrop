@@ -23,10 +23,7 @@ number="${version#v}"
 # at a commit that already carries it.
 stamp() {
 	sed -i "s/^version = \".*\"/version = \"$number\"/" Cargo.toml
-	sed -i "s/^version = \".*\"/version = \"$number\"/" apps/desktop/Cargo.toml
-	sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$number\"/" apps/desktop/tauri.conf.json
 	cargo metadata --format-version 1 >/dev/null
-	cargo metadata --format-version 1 --manifest-path apps/desktop/Cargo.toml >/dev/null
 
 	# Packaging pins the tag and the release version too.
 	sed -i "s/^pkgver=.*/pkgver=$number/" packaging/arch/PKGBUILD
@@ -50,8 +47,7 @@ case "${1:-}" in
 	fi
 	stamp
 	if [ -n "$(git status --porcelain)" ]; then
-		git add Cargo.toml Cargo.lock apps/desktop/Cargo.toml apps/desktop/Cargo.lock \
-			apps/desktop/tauri.conf.json packaging/arch/PKGBUILD \
+		git add Cargo.toml Cargo.lock packaging/arch/PKGBUILD \
 			packaging/flatpak/dev.quicdrop.desktop.yml \
 			packaging/linux/dev.quicdrop.desktop.metainfo.xml
 		git commit -q -m "chore: release $number"

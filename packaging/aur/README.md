@@ -8,7 +8,7 @@ Two packages:
 | `quicdrop`     | source build | `v<pkgver>` archive from GitHub                                  |
 
 `quicdrop-bin` installs `qd`, `quicdropd`, `quicdrop-desktop`, the desktop entry and
-the icons. `quicdrop` builds all three from source and needs the Tauri build deps.
+the icons. `quicdrop` builds all three from source and needs the GPUI build deps.
 
 ## Publishing
 

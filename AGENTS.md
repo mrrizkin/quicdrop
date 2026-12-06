@@ -3,9 +3,11 @@
 ## Commands
 
 ```bash
-just verify    # fmt check, clippy, workspace tests
-just build     # release build of qd and quicdropd
-just desktop   # run the Tauri app
+just verify       # fmt check, clippy, workspace tests, flatpak source check
+just build        # release build of the workspace (qd, quicdropd, quicdrop-desktop)
+just desktop      # run the GPUI desktop app
+just mobile       # Expo dev server for the mobile app
+just mobile-check # type-check and bundle the mobile app
 ```
 
 ## Layout
@@ -13,7 +15,11 @@ just desktop   # run the Tauri app
 - `crates/qd-core` — engine: protocol, discovery, sender, receiver. No CLI or daemon concerns.
 - `crates/qd` — `qd` CLI.
 - `crates/qd-daemon` — `quicdropd`: loopback HTTP/SSE API, history, approval plumbing.
-- `apps/desktop` — Tauri shell (outside the workspace) and the buildless `ui/`.
+- `crates/qd-mobile` — uniffi wrapper around the engine for the mobile app.
+- `apps/desktop` — GPUI window, a workspace member; no webview.
+- `apps/mobile` — Expo app built with bun.
+- `assets/icons/` — canonical packaging icons (`128x128.png`, `128x128@2x.png`, `icon.png`,
+  `icon.ico`, `icon.icns`).
 - `packaging/` — PKGBUILD, Flatpak manifest, shared desktop entry and AppStream data.
 - `.github/workflows/` — `ci` gates, `release` artifacts on `v*` tags, `flatpak` bundle.
 
@@ -22,7 +28,8 @@ just desktop   # run the Tauri app
 - Behavior belongs in `qd-core`; hosts only wire it up.
 - Changing a frame shape or its meaning bumps `PROTO_VERSION`.
 - Everything a peer sends is untrusted input; new limits get a constant and a check.
-- Keep `apps/desktop/ui` buildless: no npm, no bundler, colors come from CSS tokens.
+- The desktop window is GPUI Rust with no webview. Theme tokens live in `apps/desktop/src/theme.rs`.
+- Mobile JavaScript lives in `apps/mobile` and stays type-clean (`bunx tsc --noEmit`). UI changes leave the loopback API untouched.
 - Docs and comments state what is true now: no status, roadmap, or change history.
 - Commit no build output, keys, `.env`, or local state.
 - Never `pkill -f` a pattern that matches the invoking shell.

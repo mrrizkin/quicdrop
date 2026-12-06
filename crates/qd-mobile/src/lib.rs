@@ -9,8 +9,8 @@ use qd_core::server::Policy;
 use qd_daemon::{Daemon, DaemonConfig};
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
-use tokio::runtime::Runtime;
 use thiserror::Error;
+use tokio::runtime::Runtime;
 use uniffi::Record;
 
 uniffi::setup_scaffolding!();

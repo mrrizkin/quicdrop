@@ -21,15 +21,17 @@ modules:
       env:
         CARGO_HOME: /run/build/quicdrop/cargo
     build-commands:
-      - cargo --offline build --release --locked --manifest-path apps/desktop/Cargo.toml
-      - install -Dm755 apps/desktop/target/release/quicdrop-desktop /app/bin/quicdrop-desktop
+      - cargo --offline build --release --locked
+      - install -Dm755 target/release/qd /app/bin/qd
+      - install -Dm755 target/release/quicdropd /app/bin/quicdropd
+      - install -Dm755 target/release/quicdrop-desktop /app/bin/quicdrop-desktop
       - install -Dm644 packaging/linux/dev.quicdrop.desktop
         /app/share/applications/dev.quicdrop.desktop
       - install -Dm644 packaging/linux/dev.quicdrop.desktop.metainfo.xml
         /app/share/metainfo/dev.quicdrop.desktop.metainfo.xml
-      - install -Dm644 apps/desktop/icons/128x128.png
+      - install -Dm644 assets/icons/128x128.png
         /app/share/icons/hicolor/128x128/apps/dev.quicdrop.desktop.png
-      - install -Dm644 apps/desktop/icons/128x128@2x.png
+      - install -Dm644 assets/icons/128x128@2x.png
         /app/share/icons/hicolor/256x256/apps/dev.quicdrop.desktop.png
     sources:
       - type: git

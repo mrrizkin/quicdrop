@@ -20,15 +20,16 @@ cargo build --release
 ./target/release/qd --help
 ```
 
-Rust 1.82+. Linux, macOS, Windows.
+Rust 1.85+. Linux, macOS, Windows. Linux desktop builds need `wayland`,
+`libxkbcommon`, `fontconfig`, `vulkan-icd-loader`, `libx11` and `libxcb` with their
+development headers.
 
 Prebuilt assets from the [releases page](https://github.com/mrrizkin/quicdrop/releases):
 
 | Asset | Contains |
 | --- | --- |
 | `quicdrop-<version>-{linux-x86_64,windows-x86_64,macos-universal}.tar.gz` | `qd` and `quicdropd`, no GUI |
-| `quicdrop-desktop-<version>-{amd64.deb,x86_64.rpm,amd64.AppImage}` | desktop app, plus `qd` and `quicdropd` in `/usr/bin` |
-| `quicdrop-desktop-<version>-x64-setup.exe`, `-universal.dmg` | desktop app only; use the tarball for `qd` |
+| `quicdrop-desktop-<version>-{linux-x86_64,windows-x86_64,macos-universal}.tar.gz` | desktop app; use the CLI tarball for `qd` and `quicdropd` |
 | `quicdrop-<version>.flatpak` | desktop app, plus `qd` and `quicdropd` |
 
 Arch and derivatives: AUR recipes for `quicdrop-bin` (prebuilt) and `quicdrop` (built
@@ -80,17 +81,39 @@ no terminal. Deleting the directory creates a new device.
 ## Desktop app
 
 ```bash
-cargo run --manifest-path apps/desktop/Cargo.toml
+cargo run -p quicdrop-desktop
 ```
 
-The app embeds `quicdropd` (loopback API on 53319) and serves the buildless `ui/`. Linux
-needs `webkit2gtk-4.1`, `gtk+-3.0`, `libsoup-3.0`, `javascriptcoregtk-4.1`.
+The app is a GPUI window around an in-process `quicdropd` (loopback API on 53319); there is
+no webview. Theme tokens live in `apps/desktop/src/theme.rs` and the window icons in
+`apps/desktop/assets/icons`. Packaging icons live in `assets/icons`.
 
 Peer rows show their id, and sends target the device id so the certificate is pinned. The
 Add device dialog accepts a hostname or address with an optional label and port. Tailscale
 peers are not discovered automatically, so add them by address. Settings → General renames
 this device without changing its id or trust; Network lists the local addresses, including a
 Tailscale `100.x` interface, click to copy.
+
+## Mobile app
+
+`apps/mobile` is an Expo app built with [bun](https://bun.sh); `crates/qd-mobile` exposes the
+Rust engine over uniffi.
+
+```bash
+just mobile-check   # type-check and bundle Android and iOS
+just mobile-native  # build the native libraries and bindings
+```
+
+## Repository layout
+
+- `crates/qd-core` — protocol, discovery, sender, receiver.
+- `crates/qd` — the `qd` CLI.
+- `crates/qd-daemon` — `quicdropd`, the loopback HTTP/SSE API.
+- `crates/qd-mobile` — uniffi wrapper around the engine for the mobile app.
+- `apps/desktop` — GPUI desktop window.
+- `apps/mobile` — Expo app built with bun.
+- `assets/icons` — packaging icons.
+- `packaging` — Arch/AUR recipes, Flatpak manifest, desktop entry and AppStream data.
 
 ## Protocol
 
