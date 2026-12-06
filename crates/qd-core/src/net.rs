@@ -77,6 +77,9 @@ fn split_host_port(target: &str, default_port: u16) -> (&str, u16) {
 }
 
 fn provider() -> Arc<CryptoProvider> {
+    // rustls deprecates ring's provider for lacking post-quantum key exchange. ring stays
+    // because it builds without cmake and clang, which keeps Flatpak and cross builds simple.
+    #[allow(deprecated)]
     Arc::new(rustls::crypto::ring::default_provider())
 }
 
