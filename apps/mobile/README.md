@@ -1,0 +1,81 @@
+# QuicDrop mobile
+
+Expo app that runs the QuicDrop daemon (`crates/qd-mobile`, uniffi over the Rust engine) inside
+the app process. The screens talk to that daemon over its loopback HTTP/SSE API, so the UI never
+speaks QUIC itself. Without the native module a development build falls back to a demo backend;
+a release build without it refuses to start and says so.
+
+Package manager is bun.
+
+## Run
+
+```bash
+bun install
+bun run native        # Rust engine + bindings for the host platform
+bun run android       # prebuild, Gradle, install on the attached device
+```
+
+A dev client is required: Expo Go cannot load `modules/quicdrop`. Use `bunx expo start --dev-client`
+and open the installed app, or `bun run android` directly.
+
+`just mobile-check` type-checks and bundles both platforms; that job needs no Android or Apple
+toolchain.
+
+## Android
+
+Requirements: JDK 21, the NDK, `cargo-ndk`, and the `aarch64-linux-android` plus
+`x86_64-linux-android` Rust targets. `scripts/mobile-native.sh android` (run from the repository
+root) writes `libqd_mobile.so` for both ABIs into the module together with the uniffi Kotlin
+sources; `bunx expo prebuild --platform android` then generates the project.
+
+Assemble `assembleRelease` as well as `assembleDebug`: R8 shrinks and renames the uniffi bindings
+that JNA looks up by name, so the module ships `consumer-rules.pro` and the release build is the
+one that proves the keep rules still hold.
+
+### Background transfers
+
+`QuicdropService` is a `dataSync` foreground service started with the daemon. It keeps the
+process alive while the screen is off, shows progress in an ongoing notification, and posts a
+notification when a transfer finishes. It reads the daemon's loopback `/api/transfers`, so the
+notification can never disagree with the transfer list in the app. The app asks for
+`POST_NOTIFICATIONS` before the daemon starts; denying it leaves transfers working but silent.
+
+The service ends with the daemon: `stop()` from JavaScript or the module's `OnDestroy`.
+
+## iOS
+
+Requirements: macOS with Xcode, a Rust toolchain with the three Apple targets, and CocoaPods.
+`scripts/mobile-native.sh ios` builds `libqd_mobile.a` for device and simulator, generates the
+Swift bindings and combines everything into `qd_mobile.xcframework` for the podspec.
+
+Two platform rules matter:
+
+- The Local Network prompt appears on the first multicast send. `NSLocalNetworkUsageDescription`
+  explains it; denying it leaves discovery dead but manual addresses usable.
+- Listing `_quicdrop._udp` in `NSBonjourServices` is cosmetic for `mdns-sd`, which sends and
+  receives multicast itself. That path needs the `com.apple.developer.networking.multicast`
+  entitlement, which Apple grants per account on request. Without it, discovery fails and users
+  add peers by address.
+
+Background time comes from `beginBackgroundTask` in `QuicdropModule`, which iOS limits to about
+30 seconds. A transfer that outlives it is resumed when the app returns, because the engine
+resumes per file.
+
+## Release builds
+
+Local release builds need the signing material the store expects; EAS Build supplies it.
+
+```bash
+bunx eas-cli login
+bunx eas-cli build --platform android --profile production
+bunx eas-cli build --platform ios --profile production
+bunx eas-cli submit --platform android --profile production
+```
+
+`eas.json` keeps the version code and build number on EAS. `eas-build-post-install` runs
+`scripts/eas-native.sh`, which installs the Rust toolchain and the platform targets on the
+worker and then runs the same `scripts/mobile-native.sh` used locally — the Rust libraries are
+built on the worker because they are ABI-specific and are not committed.
+
+The first Android upload and the first iOS upload both need the store listings and screenshots
+described in `packaging/store/`.

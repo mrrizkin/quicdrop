@@ -108,7 +108,18 @@ The Android build needs a JDK 21, the Android NDK (`ANDROID_NDK_HOME`), `cargo-n
 Android Rust targets. `just mobile-native` writes the engine and the uniffi bindings into the
 local module, then `bunx expo prebuild --platform android` and Gradle produce the app; assemble
 `assembleRelease`, not only `assembleDebug`, because R8 shrinks the uniffi bindings and the
-module carries the keep rules for it. iOS builds the same module on macOS with Xcode.
+module carries the keep rules for it.
+
+A `dataSync` foreground service keeps the process alive while the screen is off: it reads the
+daemon's loopback `/api/transfers` and reports progress in an ongoing notification, plus one
+notification per finished transfer. On iOS the daemon takes a `beginBackgroundTask`, which iOS
+limits to about 30 seconds; transfers resume when the app returns.
+
+iOS builds the same module on macOS with Xcode, and needs the
+`com.apple.developer.networking.multicast` entitlement from Apple for mDNS discovery; without it
+users add peers by address. Release builds go through EAS Build, whose post-install hook runs
+`scripts/mobile-native.sh` on the worker. `apps/mobile/README.md` has the commands, and
+`packaging/store` holds the listing text and privacy policy.
 
 ## Repository layout
 
@@ -119,7 +130,8 @@ module carries the keep rules for it. iOS builds the same module on macOS with X
 - `apps/desktop` — GPUI desktop window.
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons` — packaging icons.
-- `packaging` — Arch/AUR recipes, Flatpak manifest, desktop entry and AppStream data.
+- `packaging` — Arch/AUR recipes, Flatpak manifest, desktop entry, AppStream data and the store
+  listings.
 
 ## Protocol
 

@@ -22,13 +22,15 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
     "android": "expo run:android",
+    "bundle": "expo export --platform android --platform ios",
+    "eas-build-post-install": "bash scripts/eas-native.sh",
     "ios": "expo run:ios",
-    "web": "expo start --web",
+    "native": "bash ../../scripts/mobile-native.sh",
     "prebuild": "expo prebuild",
+    "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "bundle": "expo export --platform android --platform ios"
+    "web": "expo start --web"
   },
   "private": true,
   "packageManager": "bun@1.4.5"

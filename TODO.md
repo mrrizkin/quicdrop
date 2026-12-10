@@ -1,29 +1,42 @@
 # Manual checks
 
-These checks need a human and real hardware. Each item is run before a release.
+These checks need a human, real hardware, or a store account. Each item is run before a release.
 
 ## Android device
 
-- [ ] Install a dev build that includes the `quicdrop` native module.
+- [ ] Install the release APK on an arm64 phone and confirm it starts without a development server.
 - [ ] Discover a peer on the same network from the mobile app.
 - [ ] Send a file from the phone to a desktop peer.
 - [ ] Receive a file from a desktop peer and open it from the saved location.
 - [ ] Approve an incoming offer from an unknown device and reject a second one.
 - [ ] Open a saved-address link and confirm it targets the stored device.
-- [ ] Put the app in the background during discovery and during a transfer, then return.
+- [ ] Start a large transfer, turn the screen off, and confirm the ongoing notification tracks it
+      and that a finished transfer posts its own notification.
+- [ ] Deny the notification permission and confirm transfers still complete.
+- [ ] Repeat the background check with battery saver enabled.
 
 ## iOS device
 
 - [ ] Request and install the `com.apple.developer.networking.multicast` entitlement; discovery
       sends and receives multicast itself, so the Info.plist keys alone are not enough.
-- [ ] Install a dev build that includes the `quicdrop` native module.
+- [ ] Build with EAS Build (needs an Apple Developer Program account) and install through
+      TestFlight.
 - [ ] Accept the Local Network permission prompt and retry after denying it.
 - [ ] Discover a peer on the same network from the mobile app.
 - [ ] Send a file from the phone to a desktop peer.
-- [ ] Receive a file from a desktop peer and open it from the saved location.
+- [ ] Receive a file from a desktop peer and share it from the transfer sheet.
 - [ ] Approve an incoming offer from an unknown device and reject a second one.
-- [ ] Open a saved-address link and confirm it targets the stored device.
-- [ ] Put the app in the background during discovery and during a transfer, then return.
+- [ ] Leave the app during a transfer, come back, and confirm it resumed.
+
+## Store submission
+
+- [ ] Publish `packaging/store/privacy.md` at a public URL and put that URL in both listings.
+- [ ] Replace the issue-tracker support link with a mailbox in both listings.
+- [ ] Capture phone screenshots and a 1024×500 feature graphic.
+- [ ] Fill the Play Console data safety answers and the App Store privacy answers from
+      `packaging/store`.
+- [ ] Upload the first Android build to internal testing and the first iOS build to TestFlight.
+- [ ] Submit both for review.
 
 ## macOS and Windows desktop
 
@@ -33,10 +46,10 @@ These checks need a human and real hardware. Each item is run before a release.
 
 ## Linux packaging
 
-- [ ] Run `makepkg -f` in `packaging/arch` and install the resulting package.
-- [ ] Launch `quicdrop-desktop` from the installed desktop entry and send a file.
-- [ ] Run `flatpak-builder --user --force-clean` on `packaging/flatpak/dev.quicdrop.desktop.yml`.
-- [ ] Install the Flatpak bundle and run a transfer with the sandbox permissions in place.
+- [ ] Install the package built by `packaging/arch/PKGBUILD` and launch `quicdrop-desktop` from the
+      installed desktop entry, then send a file.
+- [ ] Install the bundle built from `packaging/flatpak/dev.quicdrop.desktop.yml` and run a transfer
+      with the sandbox permissions in place.
 
 ## Release signing and notarization
 
