@@ -1,6 +1,7 @@
 /** The commands the screens call; each one runs against the daemon backend. */
 
 import * as DocumentPicker from 'expo-document-picker';
+import { Directory, File, Paths } from 'expo-file-system';
 import { useCallback } from 'react';
 
 import type { Backend } from '../api';
@@ -18,6 +19,37 @@ function withPort(addr: string, port: number): string {
   if (colons === 0) return `${target}:${port}`;
   if (colons === 1) return /:\d+$/.test(target) ? target : `${target}:${port}`;
   return `[${target}]:${port}`;
+}
+
+/**
+ * A picked file lands in the cache under a random name, and the picker may hand it over before
+ * its copy finishes. Copy it to an outbox under the name the user picked, and wait until the
+ * copy has the size the picker reported, so the peer never receives a truncated file.
+ */
+async function stageForSend(assets: DocumentPicker.DocumentPickerAsset[]): Promise<string[]> {
+  const outbox = new Directory(Paths.cache, 'outbox');
+  if (!outbox.exists) {
+    outbox.create({ intermediates: true });
+  }
+  const staged: string[] = [];
+  for (const asset of assets) {
+    if (!asset.uri || !asset.name) continue;
+    const source = new File(asset.uri);
+    const target = new File(outbox, asset.name);
+    if (target.exists) {
+      target.delete();
+    }
+    source.copy(target);
+    const expected = asset.size ?? target.size;
+    for (let waited = 0; target.size !== expected && waited < 5000; waited += 50) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    if (target.size !== expected) {
+      throw new Error(`${asset.name} was not readable from the picker`);
+    }
+    staged.push(decodeURIComponent(target.uri.replace('file://', '')));
+  }
+  return staged;
 }
 
 interface ActionDeps {
@@ -103,9 +135,7 @@ export function useActions({
           copyToCacheDirectory: true,
         });
         if (picked.canceled) return;
-        const paths = picked.assets
-          .map((asset) => decodeURIComponent(asset.uri.replace('file://', '')))
-          .filter(Boolean);
+        const paths = await stageForSend(picked.assets);
         await sendFromPaths(device, paths);
       });
     },

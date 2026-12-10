@@ -19,6 +19,11 @@
 /apps/mobile/android
 /apps/mobile/ios
 /apps/mobile/expo-env.d.ts
+/apps/mobile/modules/quicdrop/android/build
+/apps/mobile/modules/quicdrop/android/src/main/jniLibs
+/apps/mobile/modules/quicdrop/android/src/main/java/uniffi
+/apps/mobile/modules/quicdrop/ios/Generated
+/apps/mobile/modules/quicdrop/ios/libs
 /crates/qd-mobile/target
 /crates/qd-mobile/*.so
 /crates/qd-mobile/generated

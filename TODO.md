@@ -14,6 +14,8 @@ These checks need a human and real hardware. Each item is run before a release.
 
 ## iOS device
 
+- [ ] Request and install the `com.apple.developer.networking.multicast` entitlement; discovery
+      sends and receives multicast itself, so the Info.plist keys alone are not enough.
 - [ ] Install a dev build that includes the `quicdrop` native module.
 - [ ] Accept the Local Network permission prompt and retry after denying it.
 - [ ] Discover a peer on the same network from the mobile app.

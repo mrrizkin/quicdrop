@@ -17,8 +17,8 @@ uniffi::setup_scaffolding!();
 
 #[derive(Debug, Error, uniffi::Error)]
 pub enum MobileError {
-    #[error("{message}")]
-    Startup { message: String },
+    #[error("{reason}")]
+    Startup { reason: String },
 }
 
 #[derive(Debug, Clone, Record)]
@@ -64,7 +64,7 @@ fn parse_policy(value: &str) -> Policy {
 #[uniffi::export]
 pub fn start(config: MobileConfig) -> Result<MobileDaemon, MobileError> {
     let mut guard = slot().lock().map_err(|_| MobileError::Startup {
-        message: "daemon state is poisoned".into(),
+        reason: "daemon state is poisoned".into(),
     })?;
     if let Some(running) = guard.as_ref() {
         return Ok(MobileDaemon {
@@ -83,7 +83,7 @@ pub fn start(config: MobileConfig) -> Result<MobileDaemon, MobileError> {
         .worker_threads(2)
         .build()
         .map_err(|error| MobileError::Startup {
-            message: format!("cannot create runtime: {error}"),
+            reason: format!("cannot create runtime: {error}"),
         })?;
 
     let daemon_config = DaemonConfig {
@@ -101,7 +101,7 @@ pub fn start(config: MobileConfig) -> Result<MobileDaemon, MobileError> {
     let daemon = runtime
         .block_on(Daemon::start(daemon_config))
         .map_err(|error| MobileError::Startup {
-            message: format!("{error:#}"),
+            reason: format!("{error:#}"),
         })?;
 
     let result = MobileDaemon {
