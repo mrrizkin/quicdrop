@@ -1,8 +1,32 @@
 import ExpoModulesCore
+import UIKit
 import qd_mobileFFI
 
 /// Starts the Rust daemon and hands the loopback address and token to JavaScript.
+///
+/// iOS gives a leaving app a short grace period instead of a long-lived service, so the daemon
+/// asks for a background task while the process still has one and ends it on `stop()`.
 public class QuicdropModule: Module {
+  private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
+  private func beginBackgroundTask() {
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.backgroundTask == .invalid else { return }
+      self.backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "QuicDrop transfer") {
+        [weak self] in
+        self?.endBackgroundTask()
+      }
+    }
+  }
+
+  private func endBackgroundTask() {
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.backgroundTask != .invalid else { return }
+      UIApplication.shared.endBackgroundTask(self.backgroundTask)
+      self.backgroundTask = .invalid
+    }
+  }
+
   public func definition() -> ModuleDefinition {
     Name("Quicdrop")
 
@@ -16,6 +40,7 @@ public class QuicdropModule: Module {
         configDir: json["configDir"] as? String
       )
       let daemon = try start(config: config)
+      beginBackgroundTask()
       let result: [String: Any] = [
         "addr": daemon.addr,
         "token": daemon.token,
@@ -27,10 +52,12 @@ public class QuicdropModule: Module {
 
     AsyncFunction("stop") {
       stop()
+      endBackgroundTask()
     }
 
     OnDestroy {
       stop()
+      endBackgroundTask()
     }
   }
 }

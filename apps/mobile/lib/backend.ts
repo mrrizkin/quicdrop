@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 
 import { HttpBackend, type Backend } from './api';
 import { DemoBackend } from './demo';
+import { ensureNotificationPermission } from './notifications';
 
 interface QuicdropNativeModule extends NativeModule {
   start(configJson: string): Promise<string>;
@@ -53,6 +54,8 @@ export async function createBackend(options?: { name?: string; policy?: string }
   const native = nativeModule();
   let backend: Backend;
   if (native) {
+    // A foreground service needs a visible notification, so ask before it starts.
+    await ensureNotificationPermission().catch(() => undefined);
     const outDir = downloadDirectory();
     const config = {
       outDir,

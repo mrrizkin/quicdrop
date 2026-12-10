@@ -48,6 +48,9 @@ class QuicdropModule : Module() {
       )
       try {
         val daemon = startDaemon(config)
+        appContext.reactContext?.let { context ->
+          QuicdropService.start(context, "http://${daemon.addr}", daemon.token)
+        }
         JSONObject()
           .put("addr", daemon.addr)
           .put("token", daemon.token)
@@ -61,11 +64,13 @@ class QuicdropModule : Module() {
     AsyncFunction("stop") {
       stopDaemon()
       releaseMulticastLock()
+      appContext.reactContext?.let { QuicdropService.stop(it) }
     }
 
     OnDestroy {
       stopDaemon()
       releaseMulticastLock()
+      appContext.reactContext?.let { QuicdropService.stop(it) }
     }
   }
 }
