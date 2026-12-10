@@ -1,9 +1,10 @@
 /** Screen state, the sheet that is open, and the sheets themselves. */
 
 import { Ionicons } from '@expo/vector-icons';
+import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -34,6 +35,21 @@ export function Shell() {
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [device, setDevice] = useState<DeviceRow | null>(null);
   const [transfer, setTransfer] = useState<TransferView | null>(null);
+
+  /** A received file is only useful once the phone can open or forward it. */
+  const shareReceived = async (name: string) => {
+    const dir = q.config?.out_dir ?? q.status?.out_dir;
+    if (!dir) return;
+    try {
+      if (!(await Sharing.isAvailableAsync())) return;
+      const path = `${dir.replace(/\/+$/, '')}/${name}`;
+      await Sharing.shareAsync(path.startsWith('file://') ? path : `file://${path}`, {
+        mimeType: 'application/octet-stream',
+      });
+    } catch (cause) {
+      Alert.alert('Cannot share this file', cause instanceof Error ? cause.message : String(cause));
+    }
+  };
 
   const approval = q.approvals[0] ?? null;
   const close = () => setSheet(null);
@@ -175,6 +191,15 @@ export function Shell() {
                     {file.name}
                   </Text>
                   <Text style={{ fontSize: type.tiny, color: palette.textMuted }}>{file.size}</Text>
+                  {transfer.direction === 'in' && phase === 'done' ? (
+                    <Pressable
+                      hitSlop={10}
+                      accessibilityLabel={`Share ${file.name}`}
+                      onPress={() => void shareReceived(file.name)}
+                    >
+                      <Ionicons name="share-outline" size={17} color={palette.textMuted} />
+                    </Pressable>
+                  ) : null}
                 </View>
               );
             })}
