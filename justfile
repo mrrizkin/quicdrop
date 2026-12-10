@@ -54,3 +54,9 @@ mobile-check:
 # Build the uniffi bindings and native libraries for Android and iOS.
 mobile-native:
     ./scripts/mobile-native.sh
+
+# Assemble the Android debug APK (needs ANDROID_NDK_HOME, cargo-ndk and a JDK 21).
+mobile-apk:
+    ./scripts/mobile-native.sh android
+    cd apps/mobile && bun install && bunx expo prebuild --platform android --no-install
+    cd apps/mobile/android && ./gradlew assembleDebug
