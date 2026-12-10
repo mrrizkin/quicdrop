@@ -11,6 +11,8 @@ android {
   defaultConfig {
     versionCode 1
     versionName "0.1.0"
+    // The app enables R8 in release builds; JNA and uniffi need their names kept.
+    consumerProguardFiles 'consumer-rules.pro'
   }
   lintOptions {
     abortOnError false

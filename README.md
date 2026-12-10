@@ -106,8 +106,9 @@ just mobile-native  # build the native libraries and bindings
 
 The Android build needs a JDK 21, the Android NDK (`ANDROID_NDK_HOME`), `cargo-ndk` and the two
 Android Rust targets. `just mobile-native` writes the engine and the uniffi bindings into the
-local module, then `bunx expo prebuild --platform android` and Gradle produce the app. iOS
-builds the same module on macOS with Xcode.
+local module, then `bunx expo prebuild --platform android` and Gradle produce the app; assemble
+`assembleRelease`, not only `assembleDebug`, because R8 shrinks the uniffi bindings and the
+module carries the keep rules for it. iOS builds the same module on macOS with Xcode.
 
 ## Repository layout
 

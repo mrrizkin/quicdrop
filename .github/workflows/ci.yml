@@ -92,5 +92,17 @@ jobs:
       - run: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > apps/mobile/android/local.properties
           echo "ndk.dir=$ANDROID_NDK_HOME" >> apps/mobile/android/local.properties
-      - run: ./gradlew :quicdrop:assembleDebug --no-daemon
+      # Release is what ships: R8 shrinking and the bundled JavaScript only run there.
+      - run: ./gradlew :app:assembleRelease --no-daemon
         working-directory: apps/mobile/android
+
+  # The engine has to link against the Apple SDK, which only a macOS runner provides.
+  mobile-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim, x86_64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - run: ./scripts/mobile-native.sh ios

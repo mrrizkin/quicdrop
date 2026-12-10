@@ -63,8 +63,11 @@ export async function createBackend(options?: { name?: string; policy?: string }
     const raw = await native.start(JSON.stringify(config));
     const parsed = JSON.parse(raw) as StartResult;
     backend = new HttpBackend(`http://${parsed.addr}`, parsed.token, parsed.outDir || outDir);
-  } else {
+  } else if (__DEV__) {
+    // A development build without the native module still runs, so the screens can be worked on.
     backend = new DemoBackend(downloadDirectory());
+  } else {
+    throw new Error('this build is missing the QuicDrop engine');
   }
   current = backend;
   return backend;
