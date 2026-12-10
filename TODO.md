@@ -32,7 +32,8 @@ These checks need a human, real hardware, or a store account. Each item is run b
 
 - [ ] Publish `packaging/store/privacy.md` at a public URL and put that URL in both listings.
 - [ ] Replace the issue-tracker support link with a mailbox in both listings.
-- [ ] Capture phone screenshots and a 1024×500 feature graphic.
+- [ ] Capture at least two phone screenshots; the feature graphic is already in
+      `packaging/store/feature-graphic.png`.
 - [ ] Fill the Play Console data safety answers and the App Store privacy answers from
       `packaging/store`.
 - [ ] Upload the first Android build to internal testing and the first iOS build to TestFlight.

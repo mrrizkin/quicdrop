@@ -59,7 +59,7 @@ works.
 ## Graphics
 
 - App icon: `icon-512.png` (512×512 PNG).
-- Feature graphic: 1024×500 PNG, not yet produced.
+- Feature graphic: `feature-graphic.png` (1024×500 PNG).
 - Phone screenshots: at least two, captured from a device, not yet produced.
 
 ## Data safety
