@@ -3,7 +3,7 @@ members = ["crates/qd-core", "crates/qd", "crates/qd-daemon", "crates/qd-mobile"
 resolver = "2"
 
 [workspace.package]
-version = "2026.50.0"
+version = "2026.50.1"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"

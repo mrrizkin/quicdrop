@@ -36,7 +36,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/mrrizkin/quicdrop.git
-        tag: v2026.50.0
+        tag: v2026.50.1
       # The crates come from cargo-sources.json; this points cargo at the vendored directory.
       - type: inline
         dest: .cargo
