@@ -164,7 +164,7 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       # The runner image ships the Android SDK; the setup action cannot install its
       # cmdline-tools any more, so the NDK comes from the sdkmanager already on disk.
       - name: install the NDK
