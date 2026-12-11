@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import type { Backend } from './api';
+import { publishReceived } from './downloads';
 import { useActions } from './state/actions';
 import { buildDeviceRows, type DeviceRow } from './state/devices';
 import { usePolling } from './state/polling';
@@ -83,10 +84,23 @@ export function QuicdropProvider({ children }: { children: ReactNode }) {
   const [demo, setDemo] = useState(false);
   const savedRef = useRef<SavedAddress[]>([]);
   const activeRef = useRef(0);
+  const seenTransfers = useRef<Map<string, string>>(new Map());
+  const delivering = useRef<Set<string>>(new Set());
 
   const applySaved = useCallback((saved: SavedAddress[]) => {
     savedRef.current = saved;
     setState((previous) => ({ ...previous, saved }));
+  }, []);
+
+  /** A received file is only useful once the phone can find it outside the app. */
+  const deliver = useCallback(async (backend: Backend, transfer: TransferView) => {
+    for (const file of transfer.files) {
+      try {
+        await publishReceived(backend.outDir, file.name);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : String(cause));
+      }
+    }
   }, []);
 
   const load = useCallback(async (backend: Backend) => {
@@ -99,6 +113,20 @@ export function QuicdropProvider({ children }: { children: ReactNode }) {
       backend.approvals(),
     ]);
     activeRef.current = transfers.filter((item) => item.status === 'active').length;
+
+    // Publish only what this session saw finish, so a transfer from an older run is not
+    // published twice.
+    const seen = seenTransfers.current;
+    for (const transfer of transfers) {
+      const previous = seen.get(transfer.id);
+      seen.set(transfer.id, transfer.status);
+      if (previous !== 'active' || transfer.status !== 'done' || transfer.direction !== 'in') {
+        continue;
+      }
+      if (delivering.current.has(transfer.id)) continue;
+      delivering.current.add(transfer.id);
+      void deliver(backend, transfer);
+    }
     setState((previous) => ({
       ...previous,
       status,
@@ -109,7 +137,7 @@ export function QuicdropProvider({ children }: { children: ReactNode }) {
       approvals,
     }));
     setError(null);
-  }, []);
+  }, [deliver]);
 
   const refresh = useCallback(() => {
     const backend = backendRef.current;

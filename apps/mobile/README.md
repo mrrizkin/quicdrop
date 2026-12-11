@@ -61,6 +61,21 @@ Background time comes from `beginBackgroundTask` in `QuicdropModule`, which iOS 
 30 seconds. A transfer that outlives it is resumed when the app returns, because the engine
 resumes per file.
 
+## Name and received files
+
+The device name comes from the engine: unless the user types one, `qd-core` mints a friendly pair
+such as `Nimble Tiger` and stores it in `name.txt`, so a fresh install never appears as "Android"
+next to a desktop called `Jolly Meadow`.
+
+The engine writes into the app sandbox because a transfer needs a real path to resume a partial
+file. Finished downloads then leave it:
+
+- Android: `Downloads.kt` publishes each completed file to `Download/QuicDrop` through
+  MediaStore, deletes the sandbox copy, and the app shares and reopens it by content uri. A
+  second transfer with the same name replaces the first.
+- iOS: the sandbox is the app's Documents directory, and `UIFileSharingEnabled` plus
+  `LSSupportsOpeningDocumentsInPlace` make it visible in the Files app under QuicDrop.
+
 ## Release builds
 
 Local release builds need the signing material the store expects; EAS Build supplies it.

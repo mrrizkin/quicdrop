@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, Text, View } from 'react-native';
 
+import { deliversToDownloads } from '../../lib/downloads';
 import { fmtBytes, shortId } from '../../lib/format';
 import { radius, space, type, type Palette } from '../../lib/theme';
 import type { ApprovalView } from '../../lib/types';
@@ -64,7 +65,9 @@ export function ApprovalSheet({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Ionicons name="download-outline" size={15} color={palette.textMuted} />
           <Text numberOfLines={1} style={{ flex: 1, fontSize: type.small, color: palette.textMuted }}>
-            Saving to {outDir || 'your QuicDrop folder'}
+            {deliversToDownloads()
+              ? 'Arrives in Download/QuicDrop'
+              : `Saving to ${outDir || 'your QuicDrop folder'}`}
           </Text>
         </View>
       </View>

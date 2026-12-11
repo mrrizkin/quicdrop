@@ -2,7 +2,6 @@
 
 import { Directory, Paths } from 'expo-file-system';
 import { requireNativeModule, type NativeModule } from 'expo-modules-core';
-import { Platform } from 'react-native';
 
 import { HttpBackend, type Backend } from './api';
 import { DemoBackend } from './demo';
@@ -18,8 +17,6 @@ interface StartResult {
   token: string;
   outDir: string;
 }
-
-const DEFAULT_NAME = Platform.select({ ios: 'iPhone', android: 'Android', default: 'Device' });
 
 function nativeModule(): QuicdropNativeModule | null {
   try {
@@ -59,7 +56,8 @@ export async function createBackend(options?: { name?: string; policy?: string }
     const outDir = downloadDirectory();
     const config = {
       outDir,
-      name: options?.name || DEFAULT_NAME,
+      // An empty name lets the engine mint and remember a name like "Brave Otter".
+      name: options?.name || '',
       policy: options?.policy || 'ask',
       configDir: stateDirectory(),
     };

@@ -16,6 +16,7 @@ import {
   TransferSheet,
 } from '../components/sheets';
 import { Button } from '../components/ui';
+import { sharePublished } from '../lib/downloads';
 import { filePhase, phaseLabel, shortId, transferPhase, transferTitle } from '../lib/format';
 import { useQuicdrop, type DeviceRow } from '../lib/state';
 import { space, type, usePalette } from '../lib/theme';
@@ -38,6 +39,8 @@ export function Shell() {
 
   /** A received file is only useful once the phone can open or forward it. */
   const shareReceived = async (name: string) => {
+    // Android moved the file to Download/QuicDrop, so the chooser gets its content uri.
+    if (await sharePublished(name).catch(() => false)) return;
     const dir = q.config?.out_dir ?? q.status?.out_dir;
     if (!dir) return;
     try {

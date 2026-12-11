@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { deliversToDownloads } from '../../lib/downloads';
 import { shortId, timeAgo } from '../../lib/format';
 import { radius, space, type, type Palette } from '../../lib/theme';
 import type { ConfigView, Policy, Status, TrustedPeer } from '../../lib/types';
@@ -107,7 +108,9 @@ export function SettingsSheet({
                 : 'Refuse files from any device that is not trusted.'}
           </Text>
           <Text style={{ fontSize: type.small, color: palette.textMuted }}>
-            Saving to {config?.out_dir ?? status?.out_dir ?? '—'}
+            {deliversToDownloads()
+              ? 'Finished files are moved to Download/QuicDrop, outside the app.'
+              : `Incoming files arrive in ${config?.out_dir ?? status?.out_dir ?? 'the app folder'}.`}
           </Text>
         </View>
 

@@ -61,6 +61,22 @@ class QuicdropModule : Module() {
       }
     }
 
+    // Received files leave the sandbox through Download/QuicDrop; see Downloads.kt.
+    AsyncFunction("publish") { path: String, name: String ->
+      val context = appContext.reactContext ?: throw QuicdropStartFailed("no app context")
+      Downloads.publish(context, path, name)
+    }
+
+    AsyncFunction("resolveDownload") { name: String ->
+      val context = appContext.reactContext ?: return@AsyncFunction null
+      Downloads.resolve(context, name)
+    }
+
+    AsyncFunction("shareDownload") { uri: String, name: String ->
+      val context = appContext.reactContext ?: throw QuicdropStartFailed("no app context")
+      Downloads.share(context, uri, name)
+    }
+
     AsyncFunction("stop") {
       stopDaemon()
       releaseMulticastLock()
