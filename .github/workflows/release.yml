@@ -127,10 +127,12 @@ jobs:
           useradd -m builder
           chown -R builder .
           su builder -c "cd packaging/arch && makepkg -s --noconfirm"
+      # makepkg also emits a -debug split package; only the real one is published.
       - name: collect the package
         run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           mkdir -p dist
-          cp packaging/arch/*.pkg.tar.zst dist/
+          cp "packaging/arch/quicdrop-$version-1-x86_64.pkg.tar.zst" dist/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: arch
