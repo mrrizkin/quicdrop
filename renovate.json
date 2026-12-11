@@ -2,5 +2,18 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "Expo pins react-native and its native modules; expo install owns those versions.",
+      "matchManagers": [
+        "bun"
+      ],
+      "matchPackageNames": [
+        "react-native",
+        "react-native-safe-area-context"
+      ],
+      "enabled": false
+    }
   ]
 }
