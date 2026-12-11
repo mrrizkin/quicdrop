@@ -98,7 +98,10 @@ export function QuicdropProvider({ children }: { children: ReactNode }) {
       try {
         await publishReceived(backend.outDir, file.name);
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : String(cause));
+        // A file that cannot be moved stays in the app folder; the banner says why.
+        setError(
+          `${file.name} stayed in the app folder: ${cause instanceof Error ? cause.message : String(cause)}`,
+        );
       }
     }
   }, []);

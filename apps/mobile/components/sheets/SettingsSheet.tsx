@@ -2,9 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
-import { deliversToDownloads } from '../../lib/downloads';
+import {
+  chooseSaveFolder,
+  loadSaveFolder,
+  setSaveFolder,
+  supportsCustomFolder,
+  type SaveFolder,
+} from '../../lib/downloads';
 import { shortId, timeAgo } from '../../lib/format';
 import { radius, space, type, type Palette } from '../../lib/theme';
 import type { ConfigView, Policy, Status, TrustedPeer } from '../../lib/types';
@@ -37,6 +43,7 @@ export function SettingsSheet({
   const [concurrency, setConcurrency] = useState(config?.concurrency ?? 8);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [folder, setFolder] = useState<SaveFolder | null>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -44,7 +51,10 @@ export function SettingsSheet({
     setPolicy(config?.policy ?? 'ask');
     setConcurrency(config?.concurrency ?? 8);
     setNote(null);
+    void loadSaveFolder().then(setFolder);
   }, [visible, status?.name, config?.policy, config?.concurrency]);
+
+  const defaultFolder = Platform.OS === 'ios' ? 'QuicDrop (Files app)' : 'Download/QuicDrop';
 
   const addresses = useMemo(() => status?.local_addrs ?? [], [status?.local_addrs]);
 
@@ -107,11 +117,6 @@ export function SettingsSheet({
                 ? 'Accept files from any device on the network.'
                 : 'Refuse files from any device that is not trusted.'}
           </Text>
-          <Text style={{ fontSize: type.small, color: palette.textMuted }}>
-            {deliversToDownloads()
-              ? 'Finished files are moved to Download/QuicDrop, outside the app.'
-              : `Incoming files arrive in ${config?.out_dir ?? status?.out_dir ?? 'the app folder'}.`}
-          </Text>
         </View>
 
         <View style={{ gap: space.sm }}>
@@ -148,6 +153,54 @@ export function SettingsSheet({
                   <Text style={{ fontSize: type.tiny, color: palette.textMuted }}>{ip}</Text>
                 </Pressable>
               ))}
+            </View>
+          ) : null}
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Text style={sectionTitle(palette)}>Save folder</Text>
+          <Text numberOfLines={1} style={{ fontSize: type.body, color: palette.text }}>
+            {folder ? folder.label : defaultFolder}
+          </Text>
+          <Text style={{ fontSize: type.small, color: palette.textMuted, lineHeight: 17 }}>
+            {supportsCustomFolder()
+              ? 'Finished files move here from the app folder. A second file with the same name replaces the first.'
+              : 'Finished files appear here from the Files app.'}
+          </Text>
+          {supportsCustomFolder() ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button
+                label={folder ? 'Change folder' : 'Choose folder'}
+                variant="secondary"
+                compact
+                palette={palette}
+                onPress={() => {
+                  void chooseSaveFolder()
+                    .then((picked) => {
+                      setFolder(picked);
+                      setNote(picked ? `Saving to ${picked.label}` : null);
+                    })
+                    .catch((cause: unknown) => {
+                      setNote(cause instanceof Error ? cause.message : String(cause));
+                    });
+                }}
+                style={{ flex: 1 }}
+              />
+              {folder ? (
+                <Button
+                  label="Use Downloads"
+                  variant="ghost"
+                  compact
+                  palette={palette}
+                  onPress={() => {
+                    void setSaveFolder(null).then(() => {
+                      setFolder(null);
+                      setNote('Saving to Download/QuicDrop');
+                    });
+                  }}
+                  style={{ flex: 1 }}
+                />
+              ) : null}
             </View>
           ) : null}
         </View>

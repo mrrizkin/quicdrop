@@ -68,13 +68,19 @@ such as `Nimble Tiger` and stores it in `name.txt`, so a fresh install never app
 next to a desktop called `Jolly Meadow`.
 
 The engine writes into the app sandbox because a transfer needs a real path to resume a partial
-file. Finished downloads then leave it:
+file. Finished downloads then leave it, because a file the user cannot reach is not received:
 
-- Android: `Downloads.kt` publishes each completed file to `Download/QuicDrop` through
-  MediaStore, deletes the sandbox copy, and the app shares and reopens it by content uri. A
-  second transfer with the same name replaces the first.
+- Android, default: `Downloads.kt` publishes each completed file to `Download/QuicDrop` through
+  MediaStore, deletes the sandbox copy, and the app shares and reopens it by content uri.
+- Android, chosen folder: Settings → Save folder opens the system picker. The app keeps a
+  persistable storage-access-framework grant, so the choice survives a restart, and the finished
+  file is moved into that tree instead.
 - iOS: the sandbox is the app's Documents directory, and `UIFileSharingEnabled` plus
-  `LSSupportsOpeningDocumentsInPlace` make it visible in the Files app under QuicDrop.
+  `LSSupportsOpeningDocumentsInPlace` make it visible in the Files app under QuicDrop. A folder
+  picked with the iOS picker is only readable for the session, so the app does not offer one.
+
+In every case a second transfer with the same name replaces the first instead of piling up
+`probe (1).bin` copies, and the sandbox keeps no duplicate.
 
 ## Release builds
 

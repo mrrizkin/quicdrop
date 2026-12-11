@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ import {
   TransferSheet,
 } from '../components/sheets';
 import { Button } from '../components/ui';
-import { sharePublished } from '../lib/downloads';
+import { loadSaveFolder, sharePublished } from '../lib/downloads';
 import { filePhase, phaseLabel, shortId, transferPhase, transferTitle } from '../lib/format';
 import { useQuicdrop, type DeviceRow } from '../lib/state';
 import { space, type, usePalette } from '../lib/theme';
@@ -32,6 +32,11 @@ export function Shell() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const q = useQuicdrop();
+
+  // The sheets name the destination before any transfer finishes.
+  useEffect(() => {
+    void loadSaveFolder();
+  }, []);
 
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [device, setDevice] = useState<DeviceRow | null>(null);
@@ -228,7 +233,6 @@ export function Shell() {
         <ApprovalSheet
           approval={approval}
           palette={palette}
-          outDir={q.config?.out_dir ?? q.status?.out_dir ?? ''}
           onRespond={(accept, remember) => void q.respond(approval.id, accept, remember)}
         />
       ) : null}
