@@ -16,7 +16,7 @@ import {
   TransferSheet,
 } from '../components/sheets';
 import { Button } from '../components/ui';
-import { loadSaveFolder, sharePublished } from '../lib/downloads';
+import { loadSaveTarget, sharePublished } from '../lib/downloads';
 import { filePhase, phaseLabel, shortId, transferPhase, transferTitle } from '../lib/format';
 import { useQuicdrop, type DeviceRow } from '../lib/state';
 import { space, type, usePalette } from '../lib/theme';
@@ -35,7 +35,7 @@ export function Shell() {
 
   // The sheets name the destination before any transfer finishes.
   useEffect(() => {
-    void loadSaveFolder();
+    void loadSaveTarget();
   }, []);
 
   const [sheet, setSheet] = useState<SheetKind>(null);
@@ -154,6 +154,9 @@ export function Shell() {
         onClose={close}
         onSave={async (patch) => {
           await q.patchConfig(patch);
+        }}
+        onOutDir={async (dir) => {
+          await q.patchConfig({ outDir: dir });
         }}
         onClearHistory={() => void q.clearHistory()}
         onForget={(deviceId) => void q.forget(deviceId)}

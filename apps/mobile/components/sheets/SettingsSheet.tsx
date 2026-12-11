@@ -6,11 +6,16 @@ import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import {
   chooseSaveFolder,
-  loadSaveFolder,
-  setSaveFolder,
-  supportsCustomFolder,
-  type SaveFolder,
+  hasAllFilesAccess,
+  loadSaveTarget,
+  requestAllFilesAccess,
+  setSaveTarget,
+  supportsDirectPath,
+  supportsFolderPicker,
+  useDirectPath,
+  type SaveTarget,
 } from '../../lib/downloads';
+import { downloadDirectory } from '../../lib/backend';
 import { shortId, timeAgo } from '../../lib/format';
 import { radius, space, type, type Palette } from '../../lib/theme';
 import type { ConfigView, Policy, Status, TrustedPeer } from '../../lib/types';
@@ -25,6 +30,7 @@ export function SettingsSheet({
   config,
   trust,
   onSave,
+  onOutDir,
   onClearHistory,
   onForget,
 }: {
@@ -35,6 +41,7 @@ export function SettingsSheet({
   config: ConfigView | null;
   trust: TrustedPeer[];
   onSave: (patch: { name?: string; policy?: Policy; concurrency?: number }) => Promise<void>;
+  onOutDir: (dir: string) => Promise<void>;
   onClearHistory: () => void;
   onForget: (deviceId: string) => void;
 }) {
@@ -43,7 +50,9 @@ export function SettingsSheet({
   const [concurrency, setConcurrency] = useState(config?.concurrency ?? 8);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [folder, setFolder] = useState<SaveFolder | null>(null);
+  const [target, setTarget] = useState<SaveTarget>({ kind: 'downloads' });
+  const [allFiles, setAllFiles] = useState(false);
+  const [path, setPath] = useState('');
 
   useEffect(() => {
     if (!visible) return;
@@ -51,10 +60,23 @@ export function SettingsSheet({
     setPolicy(config?.policy ?? 'ask');
     setConcurrency(config?.concurrency ?? 8);
     setNote(null);
-    void loadSaveFolder().then(setFolder);
+    void loadSaveTarget().then((current) => {
+      setTarget(current);
+      setPath(current.kind === 'direct' ? current.path : '');
+    });
+    void hasAllFilesAccess().then(setAllFiles);
   }, [visible, status?.name, config?.policy, config?.concurrency]);
 
   const defaultFolder = Platform.OS === 'ios' ? 'QuicDrop (Files app)' : 'Download/QuicDrop';
+  const sandbox = downloadDirectory();
+
+  /** Switching away from a typed path puts the engine back into the sandbox. */
+  const useSandbox = async () => {
+    await onOutDir(sandbox);
+    await setSaveTarget(null);
+    setTarget({ kind: 'downloads' });
+    setNote(`Saving to ${defaultFolder}`);
+  };
 
   const addresses = useMemo(() => status?.local_addrs ?? [], [status?.local_addrs]);
 
@@ -160,25 +182,27 @@ export function SettingsSheet({
         <View style={{ gap: space.sm }}>
           <Text style={sectionTitle(palette)}>Save folder</Text>
           <Text numberOfLines={1} style={{ fontSize: type.body, color: palette.text }}>
-            {folder ? folder.label : defaultFolder}
+            {target.kind === 'downloads' ? defaultFolder : target.label}
           </Text>
           <Text style={{ fontSize: type.small, color: palette.textMuted, lineHeight: 17 }}>
-            {supportsCustomFolder()
-              ? 'Finished files move here from the app folder. A second file with the same name replaces the first.'
-              : 'Finished files appear here from the Files app.'}
+            {target.kind === 'direct'
+              ? 'The engine writes straight into this folder. A second file with the same name replaces the first.'
+              : 'Finished files move here from the app folder. A second file with the same name replaces the first.'}
           </Text>
-          {supportsCustomFolder() ? (
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {supportsFolderPicker() ? (
               <Button
-                label={folder ? 'Change folder' : 'Choose folder'}
+                label={target.kind === 'downloads' ? 'Choose folder' : 'Change folder'}
                 variant="secondary"
                 compact
                 palette={palette}
                 onPress={() => {
                   void chooseSaveFolder()
-                    .then((picked) => {
-                      setFolder(picked);
-                      setNote(picked ? `Saving to ${picked.label}` : null);
+                    .then(async (picked) => {
+                      if (!picked) return;
+                      await onOutDir(sandbox);
+                      setTarget(picked);
+                      setNote(`Saving to ${picked.kind === 'folder' ? picked.label : defaultFolder}`);
                     })
                     .catch((cause: unknown) => {
                       setNote(cause instanceof Error ? cause.message : String(cause));
@@ -186,21 +210,71 @@ export function SettingsSheet({
                 }}
                 style={{ flex: 1 }}
               />
-              {folder ? (
-                <Button
-                  label="Use Downloads"
-                  variant="ghost"
-                  compact
-                  palette={palette}
-                  onPress={() => {
-                    void setSaveFolder(null).then(() => {
-                      setFolder(null);
-                      setNote('Saving to Download/QuicDrop');
-                    });
-                  }}
-                  style={{ flex: 1 }}
-                />
-              ) : null}
+            ) : null}
+            {target.kind !== 'downloads' ? (
+              <Button
+                label="Use Downloads"
+                variant="ghost"
+                compact
+                palette={palette}
+                onPress={() => void useSandbox()}
+                style={{ flex: 1 }}
+              />
+            ) : null}
+          </View>
+
+          {supportsDirectPath() ? (
+            <View style={{ gap: 6, marginTop: 4 }}>
+              <Text style={{ fontSize: type.small, color: palette.textMuted }}>
+                Any folder path (needs all-files access)
+              </Text>
+              <TextInput
+                value={path}
+                onChangeText={setPath}
+                placeholder="/storage/emulated/0/QuicDrop"
+                placeholderTextColor={palette.textFaint}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={inputStyle(palette)}
+              />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {allFiles ? (
+                  <Button
+                    label="Write here"
+                    variant="secondary"
+                    compact
+                    palette={palette}
+                    disabled={!path.trim()}
+                    onPress={() => {
+                      const typed = path.trim();
+                      if (!typed) return;
+                      void onOutDir(typed)
+                        .then(() => useDirectPath(typed, sandbox))
+                        .then((next) => {
+                          setTarget(next);
+                          setNote(`Writing to ${typed}`);
+                        })
+                        .catch((cause: unknown) => {
+                          setNote(cause instanceof Error ? cause.message : String(cause));
+                        });
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                ) : (
+                  <Button
+                    label="Allow all-files access"
+                    variant="secondary"
+                    compact
+                    palette={palette}
+                    onPress={() => {
+                      void requestAllFilesAccess().then(() => {
+                        setNote('Grant access, then return and tap again');
+                      });
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                )}
+              </View>
             </View>
           ) : null}
         </View>

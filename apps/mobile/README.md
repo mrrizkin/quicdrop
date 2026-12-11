@@ -75,6 +75,11 @@ file. Finished downloads then leave it, because a file the user cannot reach is 
 - Android, chosen folder: Settings → Save folder opens the system picker. The app keeps a
   persistable storage-access-framework grant, so the choice survives a restart, and the finished
   file is moved into that tree instead.
+- Android, typed path: with all-files access granted (`MANAGE_EXTERNAL_STORAGE`, the permission
+  a terminal app such as Termux relies on), Settings → Save folder takes a path and the engine
+  writes straight into it. The app re-applies that `out_dir` after every start, nothing is moved
+  afterwards, and the sandbox stays untouched. Play requires a declaration for this permission,
+  so the store listing cannot hide it; the folder picker above needs no such declaration.
 - iOS: the sandbox is the app's Documents directory, and `UIFileSharingEnabled` plus
   `LSSupportsOpeningDocumentsInPlace` make it visible in the Files app under QuicDrop. A folder
   picked with the iOS picker is only readable for the session, so the app does not offer one.

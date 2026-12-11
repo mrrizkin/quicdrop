@@ -4,6 +4,7 @@ import { Directory, Paths } from 'expo-file-system';
 import { requireNativeModule, type NativeModule } from 'expo-modules-core';
 
 import { HttpBackend, type Backend } from './api';
+import { loadSaveTarget } from './downloads';
 import { DemoBackend } from './demo';
 import { ensureNotificationPermission } from './notifications';
 
@@ -64,6 +65,11 @@ export async function createBackend(options?: { name?: string; policy?: string }
     const raw = await native.start(JSON.stringify(config));
     const parsed = JSON.parse(raw) as StartResult;
     backend = new HttpBackend(`http://${parsed.addr}`, parsed.token, parsed.outDir || outDir);
+    // A typed path is the engine's own out_dir, so it has to be re-applied after every start.
+    const target = await loadSaveTarget();
+    if (target.kind === 'direct') {
+      await backend.patchConfig({ out_dir: target.path }).catch(() => undefined);
+    }
   } else if (__DEV__) {
     // A development build without the native module still runs, so the screens can be worked on.
     backend = new DemoBackend(downloadDirectory());

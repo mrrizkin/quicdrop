@@ -77,6 +77,17 @@ class QuicdropModule : Module() {
       Downloads.share(context, uri, name)
     }
 
+    // Optional: writing straight into a folder the user types, instead of publishing afterwards.
+    AsyncFunction("hasAllFilesAccess") {
+      val context = appContext.reactContext ?: return@AsyncFunction false
+      Storage.hasAllFilesAccess(context)
+    }
+
+    AsyncFunction("requestAllFilesAccess") {
+      val context = appContext.reactContext ?: throw QuicdropStartFailed("no app context")
+      Storage.requestAllFilesAccess(context)
+    }
+
     AsyncFunction("stop") {
       stopDaemon()
       releaseMulticastLock()
