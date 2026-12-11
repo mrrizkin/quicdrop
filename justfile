@@ -1,26 +1,21 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 
-desktop_manifest := "apps/desktop/Cargo.toml"
-
 default:
     @just --list
 
 fmt:
     cargo fmt --all
-    cargo fmt --manifest-path {{desktop_manifest}}
 
 fmt-check:
     cargo fmt --all -- --check
-    cargo fmt --manifest-path {{desktop_manifest}} -- --check
 
 lint:
     cargo clippy --workspace --all-targets -- -D warnings
-    cargo clippy --manifest-path {{desktop_manifest}} --all-targets -- -D warnings
 
 test:
     cargo test --workspace
 
-# Flatpak vendored crates must track the desktop lockfile.
+# Flatpak vendored crates must track the workspace lockfile.
 check-flatpak:
     python3 scripts/check-flatpak-sources.py
 
@@ -46,4 +41,22 @@ bench-core:
     cargo run --release -p qd-core --example bench_core
 
 desktop:
-    cargo run --manifest-path {{desktop_manifest}}
+    cargo run -p quicdrop-desktop
+
+# Expo dev server for the mobile app.
+mobile:
+    cd apps/mobile && bun install && bun run start
+
+# Type-check the mobile app and bundle both platforms.
+mobile-check:
+    cd apps/mobile && bunx tsc --noEmit && bunx expo export --platform android --platform ios --output-dir dist
+
+# Build the uniffi bindings and native libraries for Android and iOS.
+mobile-native:
+    ./scripts/mobile-native.sh
+
+# Assemble the Android debug APK (needs ANDROID_NDK_HOME, cargo-ndk and a JDK 21).
+mobile-apk:
+    ./scripts/mobile-native.sh android
+    cd apps/mobile && bun install && bunx expo prebuild --platform android --no-install
+    cd apps/mobile/android && ./gradlew assembleDebug

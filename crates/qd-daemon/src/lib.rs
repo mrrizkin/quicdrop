@@ -106,7 +106,7 @@ pub struct Counts {
     pub active: usize,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PeerView {
     pub device_id: String,
     pub name: String,
@@ -159,7 +159,7 @@ pub struct TransferView {
     pub captured_peer: Option<CapturedPeerInfo>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApprovalView {
     pub id: String,
     pub peer_id: String,

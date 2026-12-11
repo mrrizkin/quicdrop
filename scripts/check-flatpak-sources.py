@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check that packaging/flatpak/cargo-sources.json matches apps/desktop/Cargo.lock.
+"""Check that packaging/flatpak/cargo-sources.json matches the workspace Cargo.lock.
 
 The flatpak manifest builds offline with `cargo --offline build --locked`, so the
-vendored crate set must track the desktop lockfile exactly. The flatpak workflow
+vendored crate set must track the workspace lockfile exactly. The flatpak workflow
 only runs on tags, which means a stale source list would otherwise surface at
 release time.
 """
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCK = ROOT / "apps/desktop/Cargo.lock"
+LOCK = ROOT / "Cargo.lock"
 SOURCES = ROOT / "packaging/flatpak/cargo-sources.json"
 VENDOR = "cargo/vendor/"
 
@@ -86,12 +86,12 @@ def main():
 
     if failed:
         print(
-            "\nRegenerate with flatpak-cargo-generator against apps/desktop/Cargo.lock:\n"
-            "  flatpak-cargo-generator -o packaging/flatpak/cargo-sources.json apps/desktop/Cargo.lock"
+            "\nRegenerate with flatpak-cargo-generator against Cargo.lock:\n"
+            "  flatpak-cargo-generator -o packaging/flatpak/cargo-sources.json Cargo.lock"
         )
         return 1
 
-    print("cargo-sources.json matches apps/desktop/Cargo.lock (%d crates)" % len(expected))
+    print("cargo-sources.json matches Cargo.lock (%d crates)" % len(expected))
     return 0
 
 

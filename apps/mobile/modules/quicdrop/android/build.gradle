@@ -1,0 +1,31 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.quicdrop'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.quicdrop"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    // The app enables R8 in release builds; JNA and uniffi need their names kept.
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+  lintOptions {
+    abortOnError false
+  }
+  sourceSets {
+    main {
+      // The Rust engine is built per ABI by scripts/mobile-native.sh.
+      jniLibs.srcDirs += 'src/main/jniLibs'
+    }
+  }
+}
+
+dependencies {
+  // Uniffi's Kotlin bindings marshal the Rust ABI through JNA.
+  implementation 'net.java.dev.jna:jna:5.17.0@aar'
+}
