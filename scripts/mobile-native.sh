@@ -10,6 +10,14 @@ lib_name="libqd_mobile"
 
 cd "$root"
 
+# The host build is a dylib on macOS and a shared object elsewhere; uniffi reads either.
+host_library() {
+  case "$(uname -s)" in
+    Darwin) echo "target/debug/${lib_name}.dylib" ;;
+    *) echo "target/debug/${lib_name}.so" ;;
+  esac
+}
+
 bindgen() {
   if [[ ! -x target/debug/uniffi-bindgen ]]; then
     cargo build -p "$crate" --features cli --bin uniffi-bindgen
@@ -34,7 +42,7 @@ android() {
   fi
 
   build_host_library
-  bindgen generate --library "target/debug/${lib_name}.so" \
+  bindgen generate --library "$(host_library)" \
     --language kotlin --out-dir "$module/android/src/main/java" --no-format
 
   local jni="$module/android/src/main/jniLibs"
@@ -52,7 +60,7 @@ ios() {
 
   build_host_library
   mkdir -p "$module/ios/Generated"
-  bindgen generate --library "target/debug/${lib_name}.so" \
+  bindgen generate --library "$(host_library)" \
     --language swift --out-dir "$module/ios/Generated" --no-format
 
   local out="$module/ios/libs"
