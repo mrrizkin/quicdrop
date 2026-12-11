@@ -12,7 +12,7 @@ export function EmptyState({
 }: {
   icon: IoniconName;
   title: string;
-  hint: string;
+  hint?: string;
   palette: Palette;
 }) {
   return (
@@ -31,9 +31,11 @@ export function EmptyState({
         <Ionicons name={icon} size={26} color={palette.textFaint} />
       </View>
       <Text style={{ fontSize: type.h2, fontWeight: '600', color: palette.text }}>{title}</Text>
-      <Text style={{ fontSize: type.small, color: palette.textMuted, textAlign: 'center', lineHeight: 18 }}>
-        {hint}
-      </Text>
+      {hint ? (
+        <Text style={{ fontSize: type.small, color: palette.textMuted, textAlign: 'center', lineHeight: 18 }}>
+          {hint}
+        </Text>
+      ) : null}
     </View>
   );
 }

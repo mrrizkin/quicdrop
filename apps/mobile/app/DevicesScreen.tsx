@@ -12,7 +12,6 @@ export function DevicesScreen({
   devices,
   trust,
   demo,
-  onAdd,
   onSelect,
   onForget,
 }: {
@@ -20,13 +19,12 @@ export function DevicesScreen({
   devices: DeviceRow[];
   trust: TrustedPeer[];
   demo: boolean;
-  onAdd: () => void;
   onSelect: (device: DeviceRow) => void;
   onForget: (deviceId: string) => void;
 }) {
   return (
     <>
-      <DeviceList devices={devices} palette={palette} onAdd={onAdd} onSelect={onSelect} />
+      <DeviceList devices={devices} palette={palette} onSelect={onSelect} />
       <TrustedList palette={palette} peers={trust} onForget={onForget} />
       {demo ? (
         <Text style={{ fontSize: type.tiny, color: palette.textFaint, textAlign: 'center' }}>

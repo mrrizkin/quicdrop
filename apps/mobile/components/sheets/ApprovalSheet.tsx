@@ -63,7 +63,7 @@ export function ApprovalSheet({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Ionicons name="download-outline" size={15} color={palette.textMuted} />
           <Text numberOfLines={1} style={{ flex: 1, fontSize: type.small, color: palette.textMuted }}>
-            Arrives in {saveFolderLabel()}
+            {saveFolderLabel()}
           </Text>
         </View>
       </View>

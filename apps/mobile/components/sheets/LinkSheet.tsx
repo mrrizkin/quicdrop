@@ -35,14 +35,13 @@ export function LinkSheet({
       visible={visible}
       onClose={onClose}
       palette={palette}
-      title="Link device identity"
-      subtitle={`Pin the certificate fingerprint of ${device.addr} so transfers keep going to the same device.`}
+      title="Link identity"
     >
       <View style={{ gap: space.md, paddingBottom: space.lg }}>
         <Row icon="finger-print-outline" label="Fingerprint" value={shortId(device.captured.deviceId)} palette={palette} />
         <Row icon="hardware-chip-outline" label="Platform" value={device.captured.platform || 'unknown'} palette={palette} />
         <View>
-          <Label palette={palette}>Display label</Label>
+          <Label palette={palette}>Label</Label>
           <TextInput
             value={label}
             onChangeText={setLabel}

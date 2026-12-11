@@ -132,13 +132,6 @@ export function SettingsSheet({
             onChange={(value) => setPolicy(value as Policy)}
             palette={palette}
           />
-          <Text style={{ fontSize: type.small, color: palette.textFaint, lineHeight: 17 }}>
-            {policy === 'ask'
-              ? 'Approve every transfer from a device that is not trusted.'
-              : policy === 'auto'
-                ? 'Accept files from any device on the network.'
-                : 'Refuse files from any device that is not trusted.'}
-          </Text>
         </View>
 
         <View style={{ gap: space.sm }}>
@@ -184,11 +177,6 @@ export function SettingsSheet({
           <Text numberOfLines={1} style={{ fontSize: type.body, color: palette.text }}>
             {target.kind === 'downloads' ? defaultFolder : target.label}
           </Text>
-          <Text style={{ fontSize: type.small, color: palette.textMuted, lineHeight: 17 }}>
-            {target.kind === 'direct'
-              ? 'The engine writes straight into this folder. A second file with the same name replaces the first.'
-              : 'Finished files move here from the app folder. A second file with the same name replaces the first.'}
-          </Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {supportsFolderPicker() ? (
               <Button
@@ -226,7 +214,7 @@ export function SettingsSheet({
           {supportsDirectPath() ? (
             <View style={{ gap: 6, marginTop: 4 }}>
               <Text style={{ fontSize: type.small, color: palette.textMuted }}>
-                Any folder path (needs all-files access)
+                Custom path
               </Text>
               <TextInput
                 value={path}
@@ -268,7 +256,7 @@ export function SettingsSheet({
                     palette={palette}
                     onPress={() => {
                       void requestAllFilesAccess().then(() => {
-                        setNote('Grant access, then return and tap again');
+                        setNote('Grant access, then tap Write here');
                       });
                     }}
                     style={{ flex: 1 }}
@@ -321,7 +309,7 @@ export function SettingsSheet({
 
         <View style={{ gap: space.sm }}>
           <Text style={sectionTitle(palette)}>History</Text>
-          <Row icon="trash-outline" label="Clear finished transfers" palette={palette} tone="danger" onPress={onClearHistory} />
+          <Row icon="trash-outline" label="Clear history" palette={palette} tone="danger" onPress={onClearHistory} />
         </View>
 
         <View style={{ gap: 4 }}>
@@ -333,7 +321,7 @@ export function SettingsSheet({
       </View>
 
       {note ? <Text style={{ color: palette.success, fontSize: type.small, marginBottom: 8 }}>{note}</Text> : null}
-      <Button label="Save changes" onPress={save} loading={saving} palette={palette} />
+      <Button label="Save" onPress={save} loading={saving} palette={palette} />
       <View style={{ height: space.sm }} />
       <Button label="Close" variant="ghost" onPress={onClose} palette={palette} />
     </Sheet>

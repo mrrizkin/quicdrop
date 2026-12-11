@@ -83,7 +83,6 @@ export function Shell() {
             palette={palette}
             trust={q.trust}
             demo={q.demo}
-            onAdd={() => setSheet('add')}
             onSelect={(picked) => {
               setDevice(picked);
               setSheet('device');

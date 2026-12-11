@@ -19,49 +19,16 @@ export function DeviceList({
   devices,
   palette,
   onSelect,
-  onAdd,
 }: {
   devices: DeviceRow[];
   palette: Palette;
   onSelect: (device: DeviceRow) => void;
-  onAdd: () => void;
 }) {
   const nearby = devices.filter((device) => !device.saved);
   const saved = devices.filter((device) => device.saved);
 
   if (!devices.length) {
-    return (
-      <View>
-        <EmptyState
-          icon="radio-outline"
-          title="No devices yet"
-          hint="Devices on this network show up here. Add one by address when discovery cannot reach it."
-          palette={palette}
-        />
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAdd}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            marginHorizontal: space.lg,
-            paddingVertical: 14,
-            borderRadius: radius.md,
-            borderWidth: 1,
-            borderColor: palette.border,
-            borderStyle: 'dashed',
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Ionicons name="add" size={18} color={palette.accent} />
-          <Text style={{ color: palette.accent, fontSize: type.body, fontWeight: '600' }}>
-            Add a device by address
-          </Text>
-        </Pressable>
-      </View>
-    );
+    return <EmptyState icon="radio-outline" title="No devices nearby" palette={palette} />;
   }
 
   return (
@@ -79,27 +46,7 @@ export function DeviceList({
             <DeviceCard key={device.key} device={device} palette={palette} onPress={() => onSelect(device)} />
           ))}
         </Section>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAdd}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            paddingVertical: 14,
-            paddingHorizontal: space.lg,
-            borderRadius: radius.md,
-            backgroundColor: palette.surfaceAlt,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Ionicons name="add" size={18} color={palette.accent} />
-          <Text style={{ color: palette.text, fontSize: type.body, fontWeight: '500' }}>
-            Reach a device by hostname or IP
-          </Text>
-        </Pressable>
-      )}
+      ) : null}
     </View>
   );
 }

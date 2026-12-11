@@ -61,7 +61,6 @@ export function AddDeviceSheet({
       onClose={onClose}
       palette={palette}
       title="Add device"
-      subtitle="Reach a device by hostname or IP when discovery cannot find it."
     >
       <View style={{ gap: space.md, paddingBottom: space.lg }}>
         <View>
@@ -69,7 +68,7 @@ export function AddDeviceSheet({
           <TextInput
             value={addr}
             onChangeText={setAddr}
-            placeholder="hostname or IP address"
+            placeholder="192.168.1.10"
             placeholderTextColor={palette.textFaint}
             autoCapitalize="none"
             autoCorrect={false}
@@ -89,11 +88,11 @@ export function AddDeviceSheet({
           />
         </View>
         <View>
-          <Label palette={palette}>Label (optional)</Label>
+          <Label palette={palette}>Label</Label>
           <TextInput
             value={label}
             onChangeText={setLabel}
-            placeholder="Shown in the device list"
+            placeholder="Office PC"
             placeholderTextColor={palette.textFaint}
             maxLength={48}
             style={inputStyle(palette)}

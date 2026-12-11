@@ -49,14 +49,14 @@ export function DeviceSheet({
         {device.saved && device.captured ? (
           <Row
             icon="link-outline"
-            label="Link device identity"
+            label="Link identity"
             value={capturedLabel}
             palette={palette}
             onPress={onLink}
           />
         ) : null}
         {device.saved ? (
-          <Row icon="trash-outline" label="Remove saved address" palette={palette} tone="danger" onPress={onRemove} />
+          <Row icon="trash-outline" label="Remove address" palette={palette} tone="danger" onPress={onRemove} />
         ) : null}
         <Row icon="information-circle-outline" label="Device id" value={device.deviceId ? shortId(device.deviceId) : 'not linked'} palette={palette} />
       </View>

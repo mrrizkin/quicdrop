@@ -51,7 +51,7 @@ export function TransferList({
       <EmptyState
         icon="swap-vertical-outline"
         title="No transfers yet"
-        hint="Pick a device and send files. Anything you receive lands in this list."
+        hint="Send or receive a file."
         palette={palette}
       />
     );
