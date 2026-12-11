@@ -25,7 +25,7 @@ jobs:
             name: macos-universal
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: check version
         shell: bash
         run: |
@@ -39,8 +39,8 @@ jobs:
             echo "tag $tag does not match Cargo.toml version $version" >&2
             exit 1
           fi
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: add macos targets
         if: runner.os == 'macOS'
         run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
@@ -69,7 +69,7 @@ jobs:
           fi
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           rm -rf "dist/$name"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: cli-${{ matrix.name }}
           path: dist/*
@@ -88,7 +88,7 @@ jobs:
             name: macos-universal
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: check version
         shell: bash
         run: |
@@ -102,8 +102,8 @@ jobs:
             echo "tag $tag does not match Cargo.toml version $version" >&2
             exit 1
           fi
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: linux deps
         if: runner.os == 'Linux'
         run: |
@@ -137,7 +137,7 @@ jobs:
           cp LICENSE-MIT README.md "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           rm -rf "dist/$name"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: desktop-${{ matrix.name }}
           path: dist/*
@@ -148,19 +148,83 @@ jobs:
     container: archlinux:base-devel
     steps:
       - run: pacman -Syu --noconfirm git rust wayland libxkbcommon fontconfig vulkan-icd-loader libx11 libxcb hicolor-icon-theme clang cmake
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: build package
         run: |
           useradd -m builder
           chown -R builder .
           su builder -c "cd packaging/arch && makepkg -s --noconfirm"
-      # Proves the recipe builds against the tag; the package itself ships via the AUR.
+      # Proves the recipe builds against the tag; the package is not a release asset.
 
-  publish:
-    needs: [cli, desktop, arch]
+  android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: check version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
+            echo "tag $tag is not v<YEAR>.<WEEK>.<PATCH>" >&2
+            exit 1
+          fi
+          if [ "$tag" != "v$version" ]; then
+            echo "tag $tag does not match Cargo.toml version $version" >&2
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: aarch64-linux-android, x86_64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: 21
+      # The runner image ships the Android SDK; the setup action cannot install its
+      # cmdline-tools any more, so the NDK comes from the sdkmanager already on disk.
+      - name: install the NDK
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$(find "$sdk/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | head -1)"
+          yes | "$sdkmanager" --sdk_root="$sdk" --licenses > /dev/null 2>&1 || true
+          "$sdkmanager" --sdk_root="$sdk" "ndk;27.1.12297006"
+          {
+            echo "ANDROID_SDK_ROOT=$sdk"
+            echo "ANDROID_HOME=$sdk"
+            echo "ANDROID_NDK_HOME=$sdk/ndk/27.1.12297006"
+          } >> "$GITHUB_ENV"
+      - run: cargo install cargo-ndk --locked
+      - run: ./scripts/mobile-native.sh android
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947 # v4
+      - run: bun install --frozen-lockfile
+        working-directory: apps/mobile
+      - run: bunx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - run: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > apps/mobile/android/local.properties
+          echo "ndk.dir=$ANDROID_NDK_HOME" >> apps/mobile/android/local.properties
+      - run: ./gradlew :app:assembleRelease --no-daemon
+        working-directory: apps/mobile/android
+      - name: collect the APK
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir -p dist
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk \
+            "dist/quicdrop-$version-android.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [cli, desktop, android, arch]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: dist
           merge-multiple: true
@@ -177,7 +241,8 @@ jobs:
             "quicdrop-$version-macos-universal.tar.gz" \
             "quicdrop-desktop-$version-linux-x86_64.tar.gz" \
             "quicdrop-desktop-$version-windows-x86_64.tar.gz" \
-            "quicdrop-desktop-$version-macos-universal.tar.gz"
+            "quicdrop-desktop-$version-macos-universal.tar.gz" \
+            "quicdrop-$version-android.apk"
           do
             if [ ! -f "$expected" ]; then
               echo "missing release asset: $expected" >&2
@@ -190,7 +255,7 @@ jobs:
           cd dist
           find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z \
             | xargs -0 sha256sum > SHA256SUMS
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           files: dist/*
           generate_release_notes: true

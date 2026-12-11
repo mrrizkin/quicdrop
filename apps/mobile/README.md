@@ -105,3 +105,7 @@ built on the worker because they are ABI-specific and are not committed.
 
 The first Android upload and the first iOS upload both need the store listings and screenshots
 described in `packaging/store/`.
+
+A `v*` tag also publishes `quicdrop-<version>-android.apk` from the release workflow, built on the
+runner with the same steps as the native CI job. That APK is debug-signed for sideloading; Play
+uploads still go through EAS.
