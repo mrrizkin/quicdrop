@@ -6,7 +6,7 @@ pkgdesc="Peer-to-peer file transfer over QUIC"
 arch=('x86_64' 'aarch64')
 url="https://github.com/mrrizkin/quicdrop"
 license=('MIT')
-depends=('glibc' 'gcc-libs' 'wayland' 'libxkbcommon' 'fontconfig' 'vulkan-icd-loader' 'libx11' 'libxcb' 'hicolor-icon-theme')
+depends=('glibc' 'gcc-libs' 'wayland' 'libxkbcommon' 'libxkbcommon-x11' 'fontconfig' 'vulkan-icd-loader' 'libx11' 'libxcb' 'hicolor-icon-theme')
 makedepends=('cargo' 'rust' 'cmake')
 # makepkg's -flto=auto turns ring's prebuilt assembly objects into GCC LTO IR that
 # the Rust linker cannot resolve.

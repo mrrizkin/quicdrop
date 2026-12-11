@@ -108,7 +108,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwayland-dev libxkbcommon-dev libfontconfig1-dev \
+          sudo apt-get install -y libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev \
             libvulkan-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev \
             libxcb-shape0-dev libxcb-xfixes0-dev libssl-dev pkg-config clang cmake
       - name: add macos targets
@@ -147,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
-      - run: pacman -Syu --noconfirm git rust wayland libxkbcommon fontconfig vulkan-icd-loader libx11 libxcb hicolor-icon-theme clang cmake
+      - run: pacman -Syu --noconfirm git rust wayland libxkbcommon libxkbcommon-x11 fontconfig vulkan-icd-loader libx11 libxcb hicolor-icon-theme clang cmake
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: build package
         run: |
