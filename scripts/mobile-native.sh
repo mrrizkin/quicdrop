@@ -74,10 +74,16 @@ ios() {
     cp "target/$target/release/${lib_name}.a" "$module/.build-ios/$target/"
   done
 
+  # xcodebuild rejects two simulator architectures as separate libraries, so the Apple
+  # Silicon and Intel simulator archives become one universal slice first.
+  lipo -create \
+    "$module/.build-ios/aarch64-apple-ios-sim/${lib_name}.a" \
+    "$module/.build-ios/x86_64-apple-ios/${lib_name}.a" \
+    -output "$module/.build-ios/${lib_name}-simulator.a"
+
   xcodebuild -create-xcframework \
     -library "$module/.build-ios/aarch64-apple-ios/${lib_name}.a" \
-    -library "$module/.build-ios/aarch64-apple-ios-sim/${lib_name}.a" \
-    -library "$module/.build-ios/x86_64-apple-ios/${lib_name}.a" \
+    -library "$module/.build-ios/${lib_name}-simulator.a" \
     -output "$out/qd_mobile.xcframework"
   rm -rf "$module/.build-ios"
   echo "ios: engine and bindings written to $module/ios"
