@@ -3,7 +3,9 @@ runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.rust-stable
+  # The branch has to be named: without one flatpak-builder asks for the SDK's
+  # branch (51), which this extension does not publish.
+  - org.freedesktop.Sdk.Extension.rust-stable//25.08
 command: quicdrop-desktop
 
 finish-args:
