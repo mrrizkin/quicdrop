@@ -17,6 +17,7 @@ just build        # release build of the workspace (qd, quicdropd, quicdrop-desk
 just desktop      # run the GPUI desktop app
 just mobile       # Expo dev server for the mobile app
 just mobile-check # type-check and bundle the mobile app
+just package-linux # build the .deb and .rpm (needs nfpm on PATH)
 ```
 
 `just bench` runs a loopback transfer end to end; `just bench-core` covers hashing, the
@@ -31,7 +32,8 @@ folder walk and offer framing.
 - `apps/desktop` — GPUI desktop window, a workspace member.
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons` — canonical packaging icons.
-- `packaging` — Arch recipe, desktop entry and AppStream data.
+- `packaging` — Arch recipe, the `nfpm` definition for the Debian and RPM packages, the
+  macOS bundle metadata, the Windows installer script, the desktop entry and AppStream data.
 
 ## Rules
 

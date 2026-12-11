@@ -17,6 +17,10 @@ test:
 
 verify: fmt-check lint test
 
+# Build the .deb and .rpm from a release build. Needs nfpm on PATH.
+package-linux:
+    ./scripts/package-linux.sh "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" dist
+
 # Next release tag for the current UTC ISO week.
 next-version:
     ./scripts/next-version.sh

@@ -1,0 +1,45 @@
+# Debian and RPM package definition, built by scripts/package-linux.sh.
+name: quicdrop
+arch: amd64
+platform: linux
+version: ${QUICDROP_VERSION}
+release: "1"
+section: net
+priority: optional
+maintainer: quicdrop contributors
+vendor: quicdrop contributors
+homepage: https://github.com/mrrizkin/quicdrop
+license: MIT
+description: |
+  Peer-to-peer file transfer over QUIC.
+  Devices on the same link discover each other; elsewhere, send by hostname or
+  address. Ships quicdrop-desktop, qd and quicdropd.
+depends:
+  - libc6 (>= 2.35)
+  - libxcb1
+  - libxkbcommon0
+  - libxkbcommon-x11-0
+overrides:
+  rpm:
+    depends:
+      - glibc >= 2.34
+      - libxcb
+      - libxkbcommon
+      - libxkbcommon-x11
+contents:
+  - src: target/release/qd
+    dst: /usr/bin/qd
+  - src: target/release/quicdropd
+    dst: /usr/bin/quicdropd
+  - src: target/release/quicdrop-desktop
+    dst: /usr/bin/quicdrop-desktop
+  - src: packaging/linux/dev.quicdrop.desktop
+    dst: /usr/share/applications/dev.quicdrop.desktop
+  - src: packaging/linux/dev.quicdrop.desktop.metainfo.xml
+    dst: /usr/share/metainfo/dev.quicdrop.desktop.metainfo.xml
+  - src: assets/icons/128x128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/dev.quicdrop.desktop.png
+  - src: assets/icons/128x128@2x.png
+    dst: /usr/share/icons/hicolor/256x256/apps/dev.quicdrop.desktop.png
+  - src: LICENSE-MIT
+    dst: /usr/share/licenses/quicdrop/LICENSE

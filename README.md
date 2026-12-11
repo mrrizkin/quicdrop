@@ -26,13 +26,23 @@ development headers.
 
 Prebuilt assets from the [releases page](https://github.com/mrrizkin/quicdrop/releases):
 
-| Asset | Contains |
-| --- | --- |
-| `quicdrop-<version>-{linux-x86_64,windows-x86_64,macos-universal}.tar.gz` | `qd` and `quicdropd`, no GUI |
-| `quicdrop-desktop-<version>-{linux-x86_64,windows-x86_64,macos-universal}.tar.gz` | desktop app; use the CLI tarball for `qd` and `quicdropd` |
-| `quicdrop-<version>-android.apk` | Android app, sideloaded |
+| Asset | Platform | Contains |
+| --- | --- | --- |
+| `quicdrop_<version>_amd64.deb` | Debian, Ubuntu | `quicdrop-desktop`, `qd`, `quicdropd` |
+| `quicdrop-<version>-1.x86_64.rpm` | Fedora, RHEL | `quicdrop-desktop`, `qd`, `quicdropd` |
+| `quicdrop-<version>-1-x86_64.pkg.tar.zst` | Arch, Artix | `quicdrop-desktop`, `qd`, `quicdropd` |
+| `quicdrop-<version>-windows-x86_64-setup.exe` | Windows | installer with all three binaries |
+| `quicdrop-<version>-macos-universal.dmg` | macOS | `QuicDrop.app`; `qd` and `quicdropd` live in `Contents/MacOS` |
+| `quicdrop-<version>-android.apk` | Android | app, sideloaded |
 
-Arch and derivatives: `packaging/arch` holds the PKGBUILD.
+```bash
+sudo apt install ./quicdrop_<version>_amd64.deb    # Debian, Ubuntu
+sudo dnf install ./quicdrop-<version>-1.x86_64.rpm # Fedora, RHEL
+sudo pacman -U quicdrop-<version>-1-x86_64.pkg.tar.zst
+```
+
+Packages built on Ubuntu 22.04, so they need glibc 2.35 or newer. The Arch package is
+rebuilt from `packaging/arch/PKGBUILD`.
 
 ## Usage
 

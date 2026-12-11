@@ -12,7 +12,7 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  cli:
+  bundle:
     strategy:
       fail-fast: false
       matrix:
@@ -31,76 +31,15 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
-            echo "tag $tag is not v<YEAR>.<WEEK>.<PATCH>" >&2
-            exit 1
-          fi
-          if [ "$tag" != "v$version" ]; then
-            echo "tag $tag does not match Cargo.toml version $version" >&2
-            exit 1
-          fi
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: add macos targets
-        if: runner.os == 'macOS'
-        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
-      - name: build
-        shell: bash
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          name="quicdrop-${version}-${{ matrix.name }}"
-          mkdir -p "dist/$name"
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            for target in aarch64-apple-darwin x86_64-apple-darwin; do
-              cargo build --release --locked -p qd -p qd-daemon --target "$target"
-            done
-            for bin in qd quicdropd; do
-              lipo -create -output "dist/$name/$bin" \
-                "target/aarch64-apple-darwin/release/$bin" \
-                "target/x86_64-apple-darwin/release/$bin"
-            done
-            cp LICENSE-MIT README.md "dist/$name/"
-          elif [ "$RUNNER_OS" = "Windows" ]; then
-            cargo build --release --locked -p qd -p qd-daemon
-            cp target/release/qd.exe target/release/quicdropd.exe LICENSE-MIT README.md "dist/$name/"
-          else
-            cargo build --release --locked -p qd -p qd-daemon
-            cp target/release/qd target/release/quicdropd LICENSE-MIT README.md "dist/$name/"
-          fi
-          tar -C dist -czf "dist/$name.tar.gz" "$name"
-          rm -rf "dist/$name"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: cli-${{ matrix.name }}
-          path: dist/*
-          if-no-files-found: error
-
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04
-            name: linux-x86_64
-          - os: windows-latest
-            name: windows-x86_64
-          - os: macos-latest
-            name: macos-universal
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: check version
-        shell: bash
-        run: |
-          tag="${GITHUB_REF_NAME}"
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
-            echo "tag $tag is not v<YEAR>.<WEEK>.<PATCH>" >&2
-            exit 1
-          fi
-          if [ "$tag" != "v$version" ]; then
-            echo "tag $tag does not match Cargo.toml version $version" >&2
-            exit 1
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
+              echo "tag $tag is not v<YEAR>.<WEEK>.<PATCH>" >&2
+              exit 1
+            fi
+            if [ "$tag" != "v$version" ]; then
+              echo "tag $tag does not match Cargo.toml version $version" >&2
+              exit 1
+            fi
           fi
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -111,37 +50,71 @@ jobs:
           sudo apt-get install -y libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev \
             libvulkan-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev \
             libxcb-shape0-dev libxcb-xfixes0-dev libssl-dev pkg-config clang cmake
+      # The runner image ships Go; nfpm turns the release binaries into a .deb and a .rpm.
+      - name: install nfpm
+        if: runner.os == 'Linux'
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.3
       - name: add macos targets
         if: runner.os == 'macOS'
         run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
       - name: build
         shell: bash
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          name="quicdrop-desktop-${version}-${{ matrix.name }}"
-          mkdir -p "dist/$name"
           if [ "$RUNNER_OS" = "macOS" ]; then
             for target in aarch64-apple-darwin x86_64-apple-darwin; do
-              cargo build --release --locked -p quicdrop-desktop --target "$target"
+              cargo build --release --locked -p qd -p qd-daemon -p quicdrop-desktop --target "$target"
             done
-            lipo -create -output "dist/$name/quicdrop-desktop" \
-              "target/aarch64-apple-darwin/release/quicdrop-desktop" \
-              "target/x86_64-apple-darwin/release/quicdrop-desktop"
-          elif [ "$RUNNER_OS" = "Windows" ]; then
-            cargo build --release --locked -p quicdrop-desktop
-            cp target/release/quicdrop-desktop.exe "dist/$name/"
+            for bin in qd quicdropd quicdrop-desktop; do
+              lipo -create -output "target/release/$bin" \
+                "target/aarch64-apple-darwin/release/$bin" \
+                "target/x86_64-apple-darwin/release/$bin"
+            done
           else
-            cargo build --release --locked -p quicdrop-desktop
-            cp target/release/quicdrop-desktop "dist/$name/"
+            cargo build --release --locked -p qd -p qd-daemon -p quicdrop-desktop
           fi
-          cp LICENSE-MIT README.md "dist/$name/"
-          tar -C dist -czf "dist/$name.tar.gz" "$name"
-          rm -rf "dist/$name"
+      - name: package linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          PATH="$(go env GOPATH)/bin:$PATH" scripts/package-linux.sh "$version" dist
+      - name: package windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          choco install innosetup --no-progress -y
+          export QUICDROP_VERSION="$version"
+          export QUICDROP_SOURCE_DIR="$(pwd -W)"
+          export QUICDROP_OUT_DIR="$(pwd -W)\\dist"
+          mkdir -p dist
+          iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          [ -x "$iscc" ] || iscc="/c/Program Files/Inno Setup 6/ISCC.exe"
+          "$iscc" packaging/windows/quicdrop.iss
+      - name: package macos
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          stage="target/dmg"
+          rm -rf "$stage"
+          mkdir -p "$stage/QuicDrop.app/Contents/MacOS" "$stage/QuicDrop.app/Contents/Resources" dist
+          for bin in quicdrop-desktop qd quicdropd; do
+            cp "target/release/$bin" "$stage/QuicDrop.app/Contents/MacOS/$bin"
+          done
+          sed "s/__VERSION__/$version/g" packaging/macos/Info.plist \
+            > "$stage/QuicDrop.app/Contents/Info.plist"
+          cp assets/icons/icon.icns "$stage/QuicDrop.app/Contents/Resources/icon.icns"
+          cp LICENSE-MIT "$stage/QuicDrop.app/Contents/Resources/LICENSE-MIT"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname QuicDrop -srcfolder "$stage" -ov -format UDZO \
+            "dist/quicdrop-$version-macos-universal.dmg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: desktop-${{ matrix.name }}
+          name: bundle-${{ matrix.name }}
           path: dist/*
           if-no-files-found: error
+
 
   arch:
     runs-on: ubuntu-latest
@@ -154,7 +127,15 @@ jobs:
           useradd -m builder
           chown -R builder .
           su builder -c "cd packaging/arch && makepkg -s --noconfirm"
-      # Proves the recipe builds against the tag; the package is not a release asset.
+      - name: collect the package
+        run: |
+          mkdir -p dist
+          cp packaging/arch/*.pkg.tar.zst dist/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: arch
+          path: dist/*
+          if-no-files-found: error
 
   android:
     runs-on: ubuntu-latest
@@ -164,13 +145,15 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
-            echo "tag $tag is not v<YEAR>.<WEEK>.<PATCH>" >&2
-            exit 1
-          fi
-          if [ "$tag" != "v$version" ]; then
-            echo "tag $tag does not match Cargo.toml version $version" >&2
-            exit 1
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
+              echo "tag $tag is not v<YEAR>.<WEEK>.<PATCH>" >&2
+              exit 1
+            fi
+            if [ "$tag" != "v$version" ]; then
+              echo "tag $tag does not match Cargo.toml version $version" >&2
+              exit 1
+            fi
           fi
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
@@ -221,26 +204,26 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [cli, desktop, android, arch]
+    needs: [bundle, arch, android]
     runs-on: ubuntu-latest
     steps:
+      # The version comes from the workspace, so a manual run checks the same set.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: dist
           merge-multiple: true
       - name: check the published set
         run: |
-          # This job only downloads artifacts, so the version comes from the tag.
-          version="${GITHUB_REF_NAME#v}"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           cd dist
           # Fails the release when an expected asset is missing.
           for expected in \
-            "quicdrop-$version-linux-x86_64.tar.gz" \
-            "quicdrop-$version-windows-x86_64.tar.gz" \
-            "quicdrop-$version-macos-universal.tar.gz" \
-            "quicdrop-desktop-$version-linux-x86_64.tar.gz" \
-            "quicdrop-desktop-$version-windows-x86_64.tar.gz" \
-            "quicdrop-desktop-$version-macos-universal.tar.gz" \
+            "quicdrop_${version}_amd64.deb" \
+            "quicdrop-$version-1.x86_64.rpm" \
+            "quicdrop-$version-1-x86_64.pkg.tar.zst" \
+            "quicdrop-$version-windows-x86_64-setup.exe" \
+            "quicdrop-$version-macos-universal.dmg" \
             "quicdrop-$version-android.apk"
           do
             if [ ! -f "$expected" ]; then
@@ -254,7 +237,9 @@ jobs:
           cd dist
           find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z \
             | xargs -0 sha256sum > SHA256SUMS
+      # A manual run only proves the pipeline; the release itself belongs to a tag.
       - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        if: github.ref_type == 'tag'
         with:
           files: dist/*
           generate_release_notes: true

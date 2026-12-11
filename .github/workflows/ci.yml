@@ -46,6 +46,38 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo build -p quicdrop-desktop --locked
 
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: >
+          sudo apt-get update && sudo apt-get install -y
+          libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libfontconfig1-dev
+          libvulkan-dev libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev
+          libxcb-xfixes0-dev libssl-dev pkg-config clang cmake rpm
+      - name: install nfpm
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.3
+      - run: cargo build --release --locked -p qd -p qd-daemon -p quicdrop-desktop
+      - name: build the linux packages
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          PATH="$(go env GOPATH)/bin:$PATH" scripts/package-linux.sh "$version" dist
+      # The release job ships these, so they have to stay well formed and complete.
+      - name: check the packages
+        run: |
+          dpkg-deb -I dist/*.deb >/dev/null
+          rpm -qip dist/*.rpm >/dev/null
+          dpkg-deb -c dist/*.deb | grep -q './usr/bin/quicdrop-desktop'
+          rpm -qlp dist/*.rpm | grep -q '^/usr/bin/qd$'
+      # The dmg job renders this template on macOS; a broken plist fails there.
+      - name: check the macos bundle metadata
+        run: |
+          python3 -c 'import plistlib, pathlib; \
+            raw = pathlib.Path("packaging/macos/Info.plist").read_bytes().replace(b"__VERSION__", b"0.0.0"); \
+            assert plistlib.loads(raw)["CFBundleExecutable"] == "quicdrop-desktop"'
+
   mobile:
     runs-on: ubuntu-latest
     defaults:
