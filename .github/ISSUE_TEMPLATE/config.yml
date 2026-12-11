@@ -5,4 +5,4 @@ contact_links:
     about: Install steps, CLI usage, config paths and protocol details.
   - name: Releases
     url: https://github.com/mrrizkin/quicdrop/releases
-    about: Prebuilt CLI, desktop and Flatpak artifacts.
+    about: Prebuilt CLI, desktop and Android artifacts.

@@ -3,7 +3,7 @@
 ## Commands
 
 ```bash
-just verify       # fmt check, clippy, workspace tests, flatpak source check
+just verify       # fmt check, clippy, workspace tests
 just build        # release build of the workspace (qd, quicdropd, quicdrop-desktop)
 just desktop      # run the GPUI desktop app
 just mobile       # Expo dev server for the mobile app
@@ -20,9 +20,9 @@ just mobile-check # type-check and bundle the mobile app
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons/` — canonical packaging icons (`128x128.png`, `128x128@2x.png`, `icon.png`,
   `icon.ico`, `icon.icns`).
-- `packaging/` — PKGBUILD, Flatpak manifest, shared desktop entry, AppStream data and the
-  Play/App Store listings under `store/`.
-- `.github/workflows/` — `ci` gates, `release` artifacts on `v*` tags, `flatpak` bundle.
+- `packaging/` — PKGBUILD, shared desktop entry, AppStream data and the Play/App Store
+  listings under `store/`.
+- `.github/workflows/` — `ci` gates, `release` artifacts on `v*` tags.
 
 ## Rules
 

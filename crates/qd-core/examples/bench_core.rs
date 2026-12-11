@@ -4,8 +4,8 @@
 //! cargo run --release -p qd-core --example bench_core -- [reps]
 //! ```
 //!
-//! Deliberately dependency free: a benchmark crate would grow the lockfile and
-//! `packaging/flatpak/cargo-sources.json`. Numbers are the best of `reps` runs.
+//! Deliberately dependency free: a benchmark crate would grow the lockfile. Numbers
+//! are the best of `reps` runs.
 
 use std::hint::black_box;
 use std::path::Path;

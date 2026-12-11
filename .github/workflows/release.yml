@@ -233,8 +233,7 @@ jobs:
           # This job only downloads artifacts, so the version comes from the tag.
           version="${GITHUB_REF_NAME#v}"
           cd dist
-          # Fails the release when an expected asset is missing. The flatpak is
-          # attached by its own workflow, so it is not listed here.
+          # Fails the release when an expected asset is missing.
           for expected in \
             "quicdrop-$version-linux-x86_64.tar.gz" \
             "quicdrop-$version-windows-x86_64.tar.gz" \

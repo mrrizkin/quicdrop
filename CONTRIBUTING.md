@@ -12,7 +12,7 @@ wrapper for the engine. Behaviour lives in `qd-core`; the hosts only wire it up.
 - [bun](https://bun.sh) for the mobile app.
 
 ```bash
-just verify       # fmt check, clippy with -D warnings, workspace tests, flatpak source check
+just verify       # fmt check, clippy with -D warnings, workspace tests
 just build        # release build of the workspace (qd, quicdropd, quicdrop-desktop)
 just desktop      # run the GPUI desktop app
 just mobile       # Expo dev server for the mobile app
@@ -31,14 +31,12 @@ folder walk and offer framing.
 - `apps/desktop` — GPUI desktop window, a workspace member.
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons` — canonical packaging icons.
-- `packaging` — Arch recipe, Flatpak manifest, desktop entry and AppStream data.
+- `packaging` — Arch recipe, desktop entry and AppStream data.
 
 ## Rules
 
 - Run `just verify` before sending a change. CI additionally runs a fmt check, clippy and
-  a `--locked` build for the desktop crate, a type-check and bundle of the mobile app,
-  and verifies that `packaging/flatpak/cargo-sources.json` matches the workspace
-  `Cargo.lock`.
+  a `--locked` build for the desktop crate, plus a type-check and bundle of the mobile app.
 - Changing a frame shape or its meaning bumps `PROTO_VERSION` in
   `crates/qd-core/src/proto.rs`.
 - Everything a peer sends is untrusted input. A new limit gets a constant and a check.

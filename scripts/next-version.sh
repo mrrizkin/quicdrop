@@ -27,7 +27,6 @@ stamp() {
 
 	# Packaging pins the tag and the release version too.
 	sed -i "s/^pkgver=.*/pkgver=$number/" packaging/arch/PKGBUILD
-	sed -i "s/^        tag: .*/        tag: $version/" packaging/flatpak/dev.quicdrop.desktop.yml
 	sed -i "s|<release version=\"[^\"]*\" date=\"[^\"]*\"/>|<release version=\"$number\" date=\"$(date -u +%Y-%m-%d)\"/>|" \
 		packaging/linux/dev.quicdrop.desktop.metainfo.xml
 
@@ -53,7 +52,6 @@ case "${1:-}" in
 	stamp
 	if [ -n "$(git status --porcelain)" ]; then
 		git add Cargo.toml Cargo.lock packaging/arch/PKGBUILD \
-			packaging/flatpak/dev.quicdrop.desktop.yml \
 			packaging/linux/dev.quicdrop.desktop.metainfo.xml \
 			apps/mobile/app.json apps/mobile/package.json
 		git commit -q -m "chore: release $number"

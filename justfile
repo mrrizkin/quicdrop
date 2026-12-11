@@ -15,11 +15,7 @@ lint:
 test:
     cargo test --workspace
 
-# Flatpak vendored crates must track the workspace lockfile.
-check-flatpak:
-    python3 scripts/check-flatpak-sources.py
-
-verify: fmt-check lint test check-flatpak
+verify: fmt-check lint test
 
 # Next release tag for the current UTC ISO week.
 next-version:

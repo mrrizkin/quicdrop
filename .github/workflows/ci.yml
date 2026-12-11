@@ -29,8 +29,6 @@ jobs:
       - run: cargo test --workspace
       # The release profile is what ships; building it here catches profile-only breakage.
       - run: cargo build --release --workspace
-      # Flatpak builds offline from this list, so it has to match the workspace lockfile.
-      - run: python3 scripts/check-flatpak-sources.py
 
   desktop:
     runs-on: ubuntu-26.04

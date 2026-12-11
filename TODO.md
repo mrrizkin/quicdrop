@@ -49,8 +49,6 @@ These checks need a human, real hardware, or a store account. Each item is run b
 
 - [ ] Install the package built by `packaging/arch/PKGBUILD` and launch `quicdrop-desktop` from the
       installed desktop entry, then send a file.
-- [ ] Install the bundle built from `packaging/flatpak/dev.quicdrop.desktop.yml` and run a transfer
-      with the sandbox permissions in place.
 
 ## Release signing and notarization
 
