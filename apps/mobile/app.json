@@ -2,7 +2,7 @@
   "expo": {
     "name": "QuicDrop",
     "slug": "quicdrop",
-    "version": "2026.50.3",
+    "version": "2026.50.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

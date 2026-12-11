@@ -1,6 +1,6 @@
 {
   "name": "quicdrop-mobile",
-  "version": "2026.50.3",
+  "version": "2026.50.4",
   "main": "index.ts",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
