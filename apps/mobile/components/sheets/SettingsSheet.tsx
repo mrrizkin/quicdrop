@@ -192,9 +192,7 @@ export function SettingsSheet({
                       setTarget(picked);
                       setNote(`Saving to ${picked.kind === 'folder' ? picked.label : defaultFolder}`);
                     })
-                    .catch((cause: unknown) => {
-                      setNote(cause instanceof Error ? cause.message : String(cause));
-                    });
+                    .catch(() => setNote('Could not use that folder'));
                 }}
                 style={{ flex: 1 }}
               />

@@ -112,8 +112,15 @@ export async function setSaveTarget(target: SaveTarget | null): Promise<void> {
 
 /** Opens the system folder picker and remembers the answer. Null when the user cancels. */
 export async function chooseSaveFolder(): Promise<SaveTarget | null> {
-  const directory = await Directory.pickDirectoryAsync();
-  if (!directory) return null;
+  let directory: Directory;
+  try {
+    directory = await Directory.pickDirectoryAsync();
+  } catch (cause) {
+    // Back in the system picker is an answer, not a failure to report.
+    const message = cause instanceof Error ? cause.message : String(cause);
+    if (/cancel/i.test(message)) return null;
+    throw cause;
+  }
   const target: SaveTarget = {
     kind: 'folder',
     uri: directory.uri,
