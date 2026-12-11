@@ -30,6 +30,11 @@ stamp() {
 	sed -i "s/^        tag: .*/        tag: $version/" packaging/flatpak/dev.quicdrop.desktop.yml
 	sed -i "s|<release version=\"[^\"]*\" date=\"[^\"]*\"/>|<release version=\"$number\" date=\"$(date -u +%Y-%m-%d)\"/>|" \
 		packaging/linux/dev.quicdrop.desktop.metainfo.xml
+
+	# The Android build reports the same version, so an APK from a tag is traceable.
+	for file in apps/mobile/app.json apps/mobile/package.json; do
+		sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$number\"/" "$file"
+	done
 }
 
 case "${1:-}" in
@@ -49,7 +54,8 @@ case "${1:-}" in
 	if [ -n "$(git status --porcelain)" ]; then
 		git add Cargo.toml Cargo.lock packaging/arch/PKGBUILD \
 			packaging/flatpak/dev.quicdrop.desktop.yml \
-			packaging/linux/dev.quicdrop.desktop.metainfo.xml
+			packaging/linux/dev.quicdrop.desktop.metainfo.xml \
+			apps/mobile/app.json apps/mobile/package.json
 		git commit -q -m "chore: release $number"
 	fi
 	git tag -a "$version" -m "$version"
