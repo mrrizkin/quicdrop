@@ -31,7 +31,7 @@ folder walk and offer framing.
 - `apps/desktop` — GPUI desktop window, a workspace member.
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons` — canonical packaging icons.
-- `packaging` — Arch/AUR recipes, Flatpak manifest, desktop entry and AppStream data.
+- `packaging` — Arch recipe, Flatpak manifest, desktop entry and AppStream data.
 
 ## Rules
 

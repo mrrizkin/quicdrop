@@ -31,9 +31,9 @@ Prebuilt assets from the [releases page](https://github.com/mrrizkin/quicdrop/re
 | `quicdrop-<version>-{linux-x86_64,windows-x86_64,macos-universal}.tar.gz` | `qd` and `quicdropd`, no GUI |
 | `quicdrop-desktop-<version>-{linux-x86_64,windows-x86_64,macos-universal}.tar.gz` | desktop app; use the CLI tarball for `qd` and `quicdropd` |
 | `quicdrop-<version>.flatpak` | desktop app, plus `qd` and `quicdropd` |
+| `quicdrop-<version>-android.apk` | Android app, sideloaded |
 
-Arch and derivatives: AUR recipes for `quicdrop-bin` (prebuilt) and `quicdrop` (built
-from source) live under `packaging/aur`.
+Arch and derivatives: `packaging/arch` holds the PKGBUILD.
 
 ## Usage
 
@@ -130,7 +130,7 @@ users add peers by address. Release builds go through EAS Build, whose post-inst
 - `apps/desktop` — GPUI desktop window.
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons` — packaging icons.
-- `packaging` — Arch/AUR recipes, Flatpak manifest, desktop entry, AppStream data and the store
+- `packaging` — Arch recipe, Flatpak manifest, desktop entry, AppStream data and the store
   listings.
 
 ## Protocol
