@@ -3380,6 +3380,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "if-addrs"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "66e27d2dfde140aa27f47efd755d684f7149e8144084b1ccca0c09870b1fca05"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "ignore"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3989,7 +3999,7 @@ checksum = "ce8fbcff05ecc0559801370d5813fb22a1ea673631c8198b6d9eee45216303d1"
 dependencies = [
  "fastrand 2.5.0",
  "flume 0.12.0",
- "if-addrs",
+ "if-addrs 0.15.0",
  "log",
  "mio",
  "socket-pktinfo",
@@ -5025,7 +5035,7 @@ dependencies = [
  "bytes",
  "dirs 7.0.0",
  "hex",
- "if-addrs",
+ "if-addrs 0.16.0",
  "mdns-sd",
  "postcard",
  "quinn",
