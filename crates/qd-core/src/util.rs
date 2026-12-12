@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Human readable byte size, e.g. `1.4 MiB`.
 pub fn human_bytes(n: u64) -> String {
     const UNITS: [&str; 6] = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
     let mut v = n as f64;
@@ -39,7 +38,6 @@ pub fn calc_transfer_speed(bytes: u64, duration: std::time::Duration) -> (u64, O
     (ms, avg)
 }
 
-/// Default receive directory: `~/Downloads/QuicDrop`.
 pub fn default_download_dir() -> PathBuf {
     dirs::download_dir()
         .or_else(dirs::home_dir)
@@ -47,7 +45,6 @@ pub fn default_download_dir() -> PathBuf {
         .join("QuicDrop")
 }
 
-/// Relative age of a unix timestamp, e.g. `3m ago`.
 pub fn human_age(unix_secs: u64) -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -109,7 +106,6 @@ pub fn sanitize_rel_path(name: &str) -> PathBuf {
     }
 }
 
-/// Wire (forward slash) form of a relative path.
 pub fn wire_path(path: &Path) -> String {
     let mut out = String::new();
     for component in path.components() {
@@ -123,7 +119,6 @@ pub fn wire_path(path: &Path) -> String {
     out
 }
 
-/// Append an `OsStr`, only allocating when it is not valid UTF-8.
 fn push_lossy(out: &mut String, part: &std::ffi::OsStr) {
     match part.to_str() {
         Some(text) => out.push_str(text),
@@ -131,7 +126,6 @@ fn push_lossy(out: &mut String, part: &std::ffi::OsStr) {
     }
 }
 
-/// Strip any directory component and hostile characters from a peer supplied name.
 pub fn sanitize_file_name(name: &str) -> String {
     sanitize_rel_path(name)
         .file_name()
@@ -140,7 +134,6 @@ pub fn sanitize_file_name(name: &str) -> String {
         .unwrap_or_else(|| "unnamed".to_string())
 }
 
-/// Pick a non existing path by appending ` (n)` before the extension.
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
     let candidate = dir.join(name);
     if !candidate.exists() {

@@ -107,7 +107,6 @@ pub fn transport_config() -> quinn::TransportConfig {
     t
 }
 
-/// Congestion controller override, for comparing against CUBIC on a real link.
 /// `QD_CC=bbr` selects BBR; anything else keeps quinn's default.
 fn congestion_controller() -> Option<Arc<dyn quinn::congestion::ControllerFactory + Send + Sync>> {
     let choice = std::env::var("QD_CC").ok()?.to_ascii_lowercase();

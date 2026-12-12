@@ -100,7 +100,6 @@ pub fn stream_count(count: u16) -> u16 {
     count.min(MAX_STREAMS_PER_FILE)
 }
 
-/// Header written at the beginning of every file stream.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct FileHeader {
     pub session: [u8; 16],
@@ -120,10 +119,6 @@ pub struct FileTrailer {
     pub hash: String,
 }
 
-/// Answer on the reply direction of a file stream.
-///
-/// A segment is acknowledged as soon as it reaches disk. The verdict covers the
-/// whole file and is sent exactly once, on whichever segment completes the plan.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub enum FileAck {
     Segment {
@@ -141,7 +136,6 @@ pub async fn write_frame(send: &mut quinn::SendStream, frame: &Frame) -> Result<
     write_msg(send, frame).await
 }
 
-/// Reject an offer whose announced paths do not fit the limits both sides enforce.
 pub fn validate_offer(files: &[FileMeta]) -> Result<()> {
     if files.is_empty() {
         bail!("offer has no files");
