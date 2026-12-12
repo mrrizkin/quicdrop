@@ -19,7 +19,6 @@ use crate::proto::{self, AcceptFile, FileAck, FileHeader, FileMeta, FileTrailer,
 use crate::source::SourceFile;
 use crate::util::{human_bytes, human_rate};
 
-/// Pieces of one chunk buffered ahead of the wire.
 const READ_AHEAD: usize = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -116,7 +115,6 @@ pub struct Summary {
     pub peer: Option<CapturedPeer>,
 }
 
-/// Result of the background hash, including the failure case.
 type HashState = std::result::Result<String, String>;
 
 pub async fn send(opts: SendOpts) -> Result<Summary> {
@@ -833,7 +831,6 @@ async fn write_unit(
     Ok((written, hash))
 }
 
-/// What the receiver reported for one stream unit.
 enum Ack {
     /// The bytes reached disk; the file verdict is still pending.
     Segment,
@@ -841,7 +838,6 @@ enum Ack {
     Verdict { ok: bool, message: String },
 }
 
-/// Read the receiver's answer for the chunk just written.
 async fn check_ack(
     recv: &mut quinn::RecvStream,
     id: u32,
@@ -876,7 +872,6 @@ async fn check_ack(
     }
 }
 
-/// Send several single-chunk files over one stream, one verdict each.
 async fn send_batch(
     conn: &quinn::Connection,
     session: [u8; 16],

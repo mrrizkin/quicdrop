@@ -125,7 +125,6 @@ impl Identity {
         })
     }
 
-    /// Current display name.
     pub fn name(&self) -> String {
         self.name.get()
     }
@@ -175,7 +174,6 @@ impl Identity {
         )
     }
 
-    /// Short id used in the UI/logs.
     pub fn short_id(&self) -> &str {
         &self.device_id[..8.min(self.device_id.len())]
     }

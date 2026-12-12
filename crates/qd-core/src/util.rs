@@ -266,22 +266,18 @@ mod tests {
     fn transfer_speed_calculation() {
         use std::time::Duration;
 
-        // Normal transfer
         let (ms, avg) = calc_transfer_speed(24_400_000, Duration::from_millis(3200));
         assert_eq!(ms, 3200);
         assert_eq!(avg, Some(24_400_000 * 1000 / 3200));
 
-        // 0 bytes with non-zero duration
         let (ms, avg) = calc_transfer_speed(0, Duration::from_millis(1500));
         assert_eq!(ms, 1500);
         assert_eq!(avg, None);
 
-        // 0 bytes with 0 duration
         let (ms, avg) = calc_transfer_speed(0, Duration::ZERO);
         assert_eq!(ms, 0);
         assert_eq!(avg, None);
 
-        // Very short duration (0 duration, sub-millisecond) with bytes > 0 clamped to >= 1ms
         let (ms, avg) = calc_transfer_speed(500, Duration::ZERO);
         assert_eq!(ms, 1);
         assert_eq!(avg, Some(500_000));
@@ -290,7 +286,6 @@ mod tests {
         assert_eq!(ms, 1);
         assert_eq!(avg, Some(500_000));
 
-        // Large transfer does not overflow
         let (ms, avg) = calc_transfer_speed(100 * 1024 * 1024 * 1024, Duration::from_secs(10));
         assert_eq!(ms, 10_000);
         assert_eq!(avg, Some(10 * 1024 * 1024 * 1024));

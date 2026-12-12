@@ -22,9 +22,7 @@ use crate::proto::{self, AcceptFile, FileAck, FileHeader, FileMeta, FileTrailer,
 use crate::trust::TrustStore;
 use crate::util::{human_bytes, human_rate, sanitize_rel_path, unique_path, wire_path};
 
-/// Chunks buffered between the network and the disk writer for one segment.
 const WRITE_AHEAD: usize = 3;
-/// Minimum interval between per-file progress events.
 const FILE_PROGRESS_INTERVAL_MS: u64 = 100;
 /// Upper bound for the resume sidecar read from disk.
 const MAX_SIDECAR_BYTES: u64 = 1024 * 1024;

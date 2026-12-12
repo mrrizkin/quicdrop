@@ -97,7 +97,6 @@ pub struct FileView {
     pub ok: Option<bool>,
 }
 
-/// Counts reported by `/api/status`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Counts {
     pub peers: usize,
@@ -541,7 +540,6 @@ impl Inner {
             .and_then(|map| map.get(&(peer_id.to_string(), session)).cloned())
     }
 
-    /// Update one file inside a transfer and publish it.
     pub fn set_file(
         &self,
         transfer_id: &str,
@@ -569,7 +567,6 @@ impl Inner {
         Some(file)
     }
 
-    /// Mark every file complete after a successful transfer.
     fn complete_files(&self, transfer_id: &str) {
         if let Ok(mut transfers) = self.transfers.lock() {
             if let Some(transfer) = transfers.iter_mut().find(|t| t.id == transfer_id) {
@@ -607,7 +604,6 @@ pub struct Daemon {
 }
 
 impl Daemon {
-    /// Start the QUIC server, discovery, and the local API.
     pub async fn start(cfg: DaemonConfig) -> Result<Self> {
         tokio::fs::create_dir_all(&cfg.out_dir)
             .await

@@ -121,7 +121,6 @@ fn runtime() -> Result<Arc<dyn quinn::Runtime>> {
     quinn::default_runtime().context("QUIC needs a running tokio runtime")
 }
 
-/// Bind a UDP socket with the buffers above.
 pub fn bind_udp(addr: SocketAddr) -> Result<std::net::UdpSocket> {
     use socket2::{Domain, Protocol, Socket, Type};
 
@@ -143,7 +142,6 @@ pub fn bind_udp(addr: SocketAddr) -> Result<std::net::UdpSocket> {
     Ok(socket.into())
 }
 
-/// Server endpoint on `port`.
 pub fn server_endpoint(identity: &Identity, port: u16) -> Result<quinn::Endpoint> {
     let config = server_config(identity)?;
     let socket = bind_udp(SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)))?;
@@ -156,7 +154,6 @@ pub fn server_endpoint(identity: &Identity, port: u16) -> Result<quinn::Endpoint
     .with_context(|| format!("start QUIC endpoint on udp/{port}"))
 }
 
-/// Client endpoint bound to an ephemeral port.
 pub fn client_endpoint(config: quinn::ClientConfig) -> Result<quinn::Endpoint> {
     let socket = bind_udp(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)))?;
     let mut endpoint =

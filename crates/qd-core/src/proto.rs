@@ -17,13 +17,9 @@ pub const MDNS_SERVICE: &str = "_quicdrop._udp.local.";
 pub const BROADCAST_MAGIC: &[u8; 4] = b"QDB1";
 pub const MULTICAST_GROUP: [u8; 4] = [224, 0, 0, 167];
 
-/// Payload chunk size pushed into a QUIC stream.
 pub const CHUNK_SIZE: usize = 512 * 1024;
-/// Upper bound for a single control frame.
 pub const MAX_FRAME: usize = 4 * 1024 * 1024;
-/// Upper bound for an `Offer`, which carries one entry per file.
 pub const MAX_OFFER_FRAME: usize = 16 * 1024 * 1024;
-/// Upper bound for entries in one `Offer`.
 pub const MAX_OFFER_FILES: usize = 100_000;
 /// Longest relative path a peer may announce. With [`MAX_OFFER_FRAME`] it bounds
 /// what a single offer can weigh.
@@ -84,7 +80,6 @@ pub const CHUNK_STREAM_BYTES: u64 = 8 * 1024 * 1024;
 /// single large file from starving the others.
 pub const MAX_STREAMS_PER_FILE: u16 = 4;
 
-/// Number of chunks the remaining range is cut into.
 pub fn chunk_count(offset: u64, size: u64) -> u16 {
     let remaining = size.saturating_sub(offset);
     remaining
@@ -101,7 +96,6 @@ pub fn chunk_range(offset: u64, size: u64, index: u16) -> (u64, u64) {
     (start, len)
 }
 
-/// Workers to run for a file with `count` chunks.
 pub fn stream_count(count: u16) -> u16 {
     count.min(MAX_STREAMS_PER_FILE)
 }
@@ -111,7 +105,6 @@ pub fn stream_count(count: u16) -> u16 {
 pub struct FileHeader {
     pub session: [u8; 16],
     pub id: u32,
-    /// Start of this chunk.
     pub offset: u64,
     /// Whole file size, not the chunk length.
     pub size: u64,
@@ -178,7 +171,6 @@ pub async fn write_msg<T: Serialize>(send: &mut quinn::SendStream, msg: &T) -> R
     write_msg_limit(send, msg, MAX_FRAME).await
 }
 
-/// [`write_msg`] with an explicit size limit.
 pub async fn write_msg_limit<T: Serialize>(
     send: &mut quinn::SendStream,
     msg: &T,
