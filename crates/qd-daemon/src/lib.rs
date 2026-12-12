@@ -173,7 +173,6 @@ pub struct ApprovalView {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum DaemonEvent {
-    /// Snapshot sent once when an event stream connects.
     Hello {
         name: String,
         device_id: String,
@@ -232,7 +231,6 @@ pub struct Inner {
     peers: Mutex<HashMap<String, PeerView>>,
     transfers: Mutex<Vec<TransferView>>,
     transfer_times: Mutex<HashMap<String, Instant>>,
-    /// `(peer, session)` to transfer id; a peer can run several transfers.
     inbound: Mutex<HashMap<(String, [u8; 16]), String>>,
     cancels: Mutex<HashMap<String, qd_core::Cancel>>,
     conns: Mutex<HashMap<String, qd_core::quinn::Connection>>,
@@ -284,7 +282,6 @@ impl Inner {
         peers
     }
 
-    /// Counts for `/api/status`, taken under the lock so nothing is cloned.
     pub fn counts(&self) -> Counts {
         Counts {
             peers: self.peers.lock().map(|p| p.len()).unwrap_or(0),
@@ -311,7 +308,6 @@ impl Inner {
         transfers.iter().rev().take(limit).cloned().collect()
     }
 
-    /// Drop finished history entries, keep transfers still in flight.
     pub fn clear_transfers(&self) {
         if let Ok(mut transfers) = self.transfers.lock() {
             transfers.retain(|t| t.status == TransferStatus::Active);
@@ -593,8 +589,6 @@ impl Inner {
     }
 }
 
-/// Handle to a running daemon. Drop without `shutdown` leaves the tasks running
-/// until the process exits.
 pub struct Daemon {
     pub addr: SocketAddr,
     pub token: String,
@@ -822,7 +816,6 @@ fn write_daemon_info(path: &Path, addr: SocketAddr, token: &str) -> Result<()> {
     Ok(())
 }
 
-/// Map receiver events onto transfer records and daemon events.
 fn server_event_sink(inner: Arc<Inner>) -> ServerEventSink {
     Arc::new(move |event| match event {
         ServerEvent::Session {
@@ -1055,7 +1048,6 @@ fn peer_choices(peers: &[PeerView]) -> String {
         .join(", ")
 }
 
-/// Resolve a send target: `ip:port`, a hostname, a known peer, or a discovery lookup.
 pub async fn resolve_target(
     inner: &Arc<Inner>,
     target: &str,
@@ -1108,7 +1100,6 @@ pub async fn resolve_target(
     bail!("peer '{target}' not found (saw: {seen})")
 }
 
-/// Helper for the API: start an outbound transfer and return its id.
 pub async fn spawn_send(
     inner: Arc<Inner>,
     to: String,
@@ -1295,7 +1286,6 @@ pub async fn spawn_send(
     id
 }
 
-/// Sweep stale peers from the peer map. Returns the device IDs of removed peers.
 pub(crate) fn sweep_stale_peers(
     peers: &mut HashMap<String, PeerView>,
     now_secs: u64,
@@ -1430,15 +1420,12 @@ mod tests {
         inner.remember_peer_at(&peer, 100);
         assert_eq!(inner.peers().len(), 1);
 
-        // Sweep before TTL -> stays
         let lost = inner.sweep_at(108, 12);
         assert!(lost.is_empty());
         assert_eq!(inner.peers().len(), 1);
 
-        // Refreshed sighting at t=108
         inner.remember_peer_at(&peer, 108);
 
-        // Sweep at t=115 (15s from initial, but only 7s from refresh) -> stays
         let lost = inner.sweep_at(115, 12);
         assert!(lost.is_empty());
         assert_eq!(inner.peers().len(), 1);
@@ -1452,17 +1439,14 @@ mod tests {
         let peer = test_peer("dev1", "Peer 1", "beacon");
 
         inner.remember_peer_at(&peer, 100);
-        // First sighting emits Peer event
         let event = rx.recv().await.expect("peer event");
         assert!(matches!(event, DaemonEvent::Peer { .. }));
 
-        // Sweep after TTL
         let lost = inner.sweep_at(113, 12);
         assert_eq!(lost, vec!["dev1".to_string()]);
         assert_eq!(inner.peers().len(), 0);
         assert_eq!(inner.counts().peers, 0);
 
-        // Broadcast emits PeerLost event
         let event = rx.recv().await.expect("peer lost event");
         match event {
             DaemonEvent::PeerLost { device_id } => assert_eq!(device_id, "dev1"),
@@ -1480,7 +1464,6 @@ mod tests {
         let _ = rx.recv().await.expect("peer event");
         assert_eq!(inner.peers().len(), 1);
 
-        // forget_peer (called by DiscoveryEvent::Lost) promptly removes it
         let removed = inner.forget_peer("dev1");
         assert!(removed);
         assert_eq!(inner.peers().len(), 0);
@@ -1514,11 +1497,9 @@ mod tests {
         let _ = rx.recv().await.expect("peer event");
         assert_eq!(inner.peers()[0].last_seen, 100);
 
-        // Re-sighting with same address/name/trusted
         inner.remember_peer_at(&peer, 105);
         assert_eq!(inner.peers()[0].last_seen, 105);
 
-        // No new event broadcast
         assert!(rx.try_recv().is_err());
     }
 
@@ -1541,7 +1522,6 @@ mod tests {
         assert_eq!(transfer.avg_bps, Some(500 * 1000 / 250));
         assert!(inner.transfer_times.lock().unwrap().get(&id).is_none());
 
-        // Late progress after Done must not re-insert into transfer_times or alter timing.
         inner.progress(&id, 800, 1000);
         assert!(inner.transfer_times.lock().unwrap().get(&id).is_none());
         let transfer_after = inner.transfers(1).into_iter().next().unwrap();
@@ -1568,7 +1548,6 @@ mod tests {
         assert_eq!(transfer.duration_ms, Some(200));
         assert_eq!(transfer.avg_bps, Some(400 * 1000 / 200));
 
-        // Late finish event after cancellation must not overwrite status or timing.
         inner.finish_transfer(
             &id,
             TransferStatus::Done,
@@ -1584,7 +1563,6 @@ mod tests {
     #[test]
     fn failed_transfer_records_partial_timing_and_no_avg_if_empty() {
         let (inner, _dir) = test_inner();
-        // Failed with bytes transferred
         let id1 = inner.start_transfer(Direction::Out, "peer-3", "Peer 3", None, Vec::new(), 1000);
         inner.mark_transfer_started(&id1);
         inner.progress(&id1, 200, 1000);
@@ -1603,7 +1581,6 @@ mod tests {
         assert_eq!(t1.duration_ms, Some(100));
         assert_eq!(t1.avg_bps, Some(200 * 1000 / 100));
 
-        // Failed with 0 bytes transferred
         let id2 = inner.start_transfer(Direction::Out, "peer-4", "Peer 4", None, Vec::new(), 1000);
         inner.finish_transfer(
             &id2,

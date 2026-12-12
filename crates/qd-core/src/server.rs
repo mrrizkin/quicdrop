@@ -42,15 +42,12 @@ pub struct ServerOpts {
     pub discovery_port: u16,
     pub out_dir: PathBuf,
     pub name: Option<String>,
-    /// Suppress the receiver's progress meter.
     pub quiet: bool,
-    /// Policy for devices that are not in the trust store.
     pub policy: Policy,
     /// Approved devices. Defaults to the store in the config dir.
     pub trust: TrustStore,
     /// Where approval requests go. `None` means unknown devices are rejected.
     pub approver: Option<ApprovalSender>,
-    /// Structured session events for embedders (daemon, GUI).
     pub events: Option<ServerEventSink>,
     /// Optional live overrides for settings a long-running host changes at runtime.
     pub runtime: Option<Arc<RuntimeSettings>>,
@@ -90,7 +87,6 @@ impl RuntimeSettings {
         self.policy.read().map(|p| *p).unwrap_or_default()
     }
 
-    /// Parallel file streams used by outbound transfers.
     pub fn concurrency(&self) -> usize {
         self.concurrency
             .read()
@@ -128,10 +124,8 @@ impl std::fmt::Debug for ServerOpts {
     }
 }
 
-/// Structured lifecycle events emitted by the receiver.
 #[derive(Debug, Clone)]
 pub enum ServerEvent {
-    /// A sender was accepted and the transfer is about to start.
     Session {
         peer_id: String,
         /// Sender's offer id; a peer can have several in flight.
@@ -148,7 +142,6 @@ pub enum ServerEvent {
         done: u64,
         total: u64,
     },
-    /// A file stream was planned; `size` is the full file size.
     FileStart {
         peer_id: String,
         session: [u8; 16],
@@ -231,7 +224,6 @@ impl ServerOpts {
         }
     }
 
-    /// Output directory, including a runtime override if one is set.
     pub fn effective_out_dir(&self) -> PathBuf {
         match &self.runtime {
             Some(runtime) => runtime.out_dir(),
@@ -239,7 +231,6 @@ impl ServerOpts {
         }
     }
 
-    /// Policy for unknown devices, including a runtime override if one is set.
     pub fn effective_policy(&self) -> Policy {
         match &self.runtime {
             Some(runtime) => runtime.policy(),
@@ -266,7 +257,6 @@ impl RunningServer {
     }
 }
 
-/// Build the endpoint and start advertising. Use [`serve`] to run the accept loop.
 pub async fn start(opts: ServerOpts) -> Result<RunningServer> {
     let identity = match opts.identity.clone() {
         Some(identity) => identity,
@@ -316,7 +306,6 @@ pub async fn serve(mut server: RunningServer, opts: ServerOpts) -> Result<()> {
     accept_loop(server.endpoint.clone(), server.identity.clone(), opts).await
 }
 
-/// Accept connections on `endpoint` until it is closed.
 pub async fn accept_loop(
     endpoint: quinn::Endpoint,
     identity: Arc<Identity>,
@@ -353,11 +342,9 @@ struct PlannedFile {
     session: [u8; 16],
     meta: FileMeta,
     dest: PathBuf,
-    /// Safe relative name shown to the user and in events.
     label: String,
     offset: u64,
     flight: Arc<Flight>,
-    /// Event sink for this segment, if the host asked for one.
     events: Option<ServerEventSink>,
 }
 
@@ -397,7 +384,6 @@ impl Flight {
         }
     }
 
-    /// Gate for [`ServerEvent::FileProgress`].
     fn should_emit(&self, done: u64, size: u64) -> bool {
         let complete = size == 0 || done >= size;
         if !complete && done <= self.progress_done.load(Ordering::Relaxed) {
