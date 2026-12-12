@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Render the QuicDrop icons from assets/icons/quicdrop.svg and quicdrop-mark.svg.
+"""Render every raster icon from assets/icons/quicdrop*.svg.
 
-Run from the repository root:  scripts/render-icons.py
-
-Needs rsvg-convert (librsvg), Pillow, and the URW Gothic font for the Play feature
-graphic. Every file it writes is checked in, so a normal build never runs it.
+Needs rsvg-convert, Pillow, and URW Gothic for the Play feature graphic.
 """
 
+import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -15,12 +14,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "assets" / "icons"
-MARK = (ICONS / "quicdrop-mark.svg").read_text().split(">", 1)[1].rsplit("</svg>", 1)[0]
+MARK_PATH = re.search(r'<path d="([^"]+)"', (ICONS / "quicdrop-mark.svg").read_text())[1]
 FONT = "URW Gothic"
 
-# The mark's own bounding box: 327x382 with a 64 wide stroke.
 MARK_W, MARK_H = 327.0, 382.0
-# On the tile the mark's ink is 58.6% of the tile, the same ratio the set has always used.
 GLYPH_RATIO = 0.586
 
 
@@ -32,7 +29,7 @@ def mark_group(size: float, ratio: float, color: str) -> str:
     y = (size - height) / 2
     return (
         f'<g transform="translate({x:.3f} {y:.3f}) scale({scale:.6f})" stroke="{color}" '
-        f'stroke-width="64" stroke-linecap="round" stroke-linejoin="round">{MARK}</g>'
+        f'stroke-width="64" stroke-linecap="round" stroke-linejoin="round"><path d="{MARK_PATH}"/></g>'
     )
 
 
@@ -106,7 +103,6 @@ def feature_graphic() -> Image.Image:
         f'viewBox="0 0 {width} {height}" fill="none">'
         f"<defs>{gradient(0, 0, width)}</defs>"
         f'<rect width="{width}" height="{height}" fill="url(#tile)"/>'
-        # The tile carries its own gradient, so it reads as a bright square on the backdrop.
         f"{tile(graphic_tile, 96, 120)}"
         f'<text font-family="{FONT}" font-weight="bold" font-size="81.3" fill="#FFFFFF" '
         'x="423" y="263">QuicDrop</text>'
@@ -120,8 +116,6 @@ def feature_graphic() -> Image.Image:
 
 
 def main() -> None:
-    # Packaging icons: nfpm, the PKGBUILD, the Inno Setup script and the dmg stage
-    # all read these names.
     for name, size in [("icon.png", 512), ("128x128@2x.png", 256), ("128x128.png", 128)]:
         write(app_icon(size), ICONS / name)
 
@@ -139,7 +133,6 @@ def main() -> None:
     write(app_icon(1024), mobile / "icon.png")
     write(app_icon(1024), mobile / "splash-icon.png")
     write(app_icon(48), mobile / "favicon.png")
-    # Android's adaptive icon paints the background and foreground as separate layers.
     write(backdrop(1024), mobile / "android-icon-background.png")
     write(
         render(svg(1024, mark_group(1024, GLYPH_RATIO, "#061A12")), 1024),
@@ -154,8 +147,8 @@ def main() -> None:
     write(app_icon(512), store / "icon-512.png")
     write(feature_graphic(), store / "feature-graphic.png")
 
-    # The desktop window draws the mark itself; it loads the SVG, not a raster.
-    print("apps/desktop/assets/icons/mark.svg (source: assets/icons/quicdrop-mark.svg)")
+    shutil.copyfile(ICONS / "quicdrop-mark.svg", ROOT / "apps" / "desktop" / "assets" / "icons" / "mark.svg")
+    print("apps/desktop/assets/icons/mark.svg")
 
 
 if __name__ == "__main__":

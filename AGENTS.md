@@ -29,6 +29,8 @@ just mobile-check # type-check and bundle the mobile app
 ## Rules
 
 - Behavior belongs in `qd-core`; hosts only wire it up.
+- Comments carry what the code cannot say. A stale one goes away rather than being
+  reworded, and code that needs a comment to be read is rewritten.
 - Changing a frame shape or its meaning bumps `PROTO_VERSION`.
 - Everything a peer sends is untrusted input; new limits get a constant and a check.
 - The desktop window is GPUI Rust with no webview. Theme tokens live in `apps/desktop/src/theme.rs`.

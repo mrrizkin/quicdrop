@@ -10,8 +10,6 @@ publish = false
 [dependencies]
 anyhow.workspace = true
 futures = "0.3"
-# gpui 0.3 renames the APIs this window uses and gpui-component 0.6+ needs gpui 0.3,
-# so the pair moves in one migration; this is the newest usable combination.
 gpui = "=0.2.2"
 gpui-component = "0.5.1"
 qd-core = { path = "../../crates/qd-core" }
