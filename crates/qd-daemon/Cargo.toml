@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "quicdrop daemon: local JSON/SSE API over the transfer engine"
+description = "quicdropd: the loopback JSON/SSE API in front of the engine"
 
 [[bin]]
 name = "quicdropd"

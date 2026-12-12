@@ -18,41 +18,41 @@ Local file transfer, no cloud
 ## Promotional text (170)
 
 ```text
-Send files between the devices next to you over Wi-Fi. No account, no upload, no size limit.
+Files go between the devices next to you over Wi-Fi. No account, no upload, no size limit.
 ```
 
 ## Description (4000)
 
 ```text
-QuicDrop moves files between your iPhone and the computers and phones next to you, directly over
-the local network. Nothing is uploaded to a server, there is no account to create, and the only
-size limit is the free space on both devices.
+QuicDrop moves files between your iPhone and the computers and phones next to it, over the local
+network. Nothing goes to a server, there is no account to create, and the only limit is the free
+space on both ends.
 
 HOW IT WORKS
 
-Open the app and the devices on your Wi-Fi appear by name. Pick a device, choose files, and the
-other side approves the transfer. Transfers run over QUIC, the same transport HTTP/3 uses, so a
+Open the app and the devices on your Wi-Fi appear by name. Pick one, choose files, and the other
+side approves before anything is written. Transfers run over QUIC, the transport HTTP/3 uses, so a
 large file moves at the speed of your network instead of the speed of your internet connection.
 
-WHAT YOU GET
+WHAT IT DOES
 
-- Devices discovered automatically on the local network
-- Send files or whole folders; the receiver sees names and sizes first
+- Finds devices on the local network, by mDNS or by broadcast
+- Sends files and folders; the receiver sees names and sizes before it accepts
 - Every incoming transfer is approved on the receiving device before it touches storage
-- Interrupted transfers resume where they stopped, per file
-- Received files are saved in the app and can be shared or opened with any app
-- Remembered devices keep working after a phone is renamed
+- Interrupted transfers resume per file, at the byte they stopped on
+- Received files land in the app and can be shared or opened with any app
+- A remembered device keeps working after the phone changes its name
 
 PRIVACY
 
-QuicDrop has no servers and collects no analytics. Files travel between the two devices only.
-The app asks for local network access because that is the only way to find peers, and for
-notification permission so a transfer can keep running while the screen is off.
+There are no servers and no analytics. Files travel between the two devices and stop there.
+Local network access is what finding peers takes; the notification permission is what keeps a
+transfer running with the screen off.
 
 REQUIREMENTS
 
-Both devices need QuicDrop and must be on the same network. Networks that isolate clients from
-each other, such as guest Wi-Fi, block transfers; a phone hotspot or a home router works.
+Both devices need QuicDrop, and both need to be on the same network. Networks that isolate clients
+from each other, guest Wi-Fi for instance, block transfers. A phone hotspot or a home router works.
 ```
 
 ## Keywords (100, comma separated)
