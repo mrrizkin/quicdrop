@@ -5015,7 +5015,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
 name = "qd"
-version = "2026.50.4"
+version = "2026.50.5"
 dependencies = [
  "anyhow",
  "clap",
@@ -5028,7 +5028,7 @@ dependencies = [
 
 [[package]]
 name = "qd-core"
-version = "2026.50.4"
+version = "2026.50.5"
 dependencies = [
  "anyhow",
  "blake3",
@@ -5051,7 +5051,7 @@ dependencies = [
 
 [[package]]
 name = "qd-daemon"
-version = "2026.50.4"
+version = "2026.50.5"
 dependencies = [
  "anyhow",
  "axum",
@@ -5072,7 +5072,7 @@ dependencies = [
 
 [[package]]
 name = "qd-mobile"
-version = "2026.50.4"
+version = "2026.50.5"
 dependencies = [
  "qd-core",
  "qd-daemon",
@@ -5092,7 +5092,7 @@ dependencies = [
 
 [[package]]
 name = "quicdrop-desktop"
-version = "2026.50.4"
+version = "2026.50.5"
 dependencies = [
  "anyhow",
  "futures",
