@@ -5,7 +5,7 @@ wrapper for the engine. Behaviour lives in `qd-core`; the hosts only wire it up.
 
 ## Setup
 
-- Rust 1.82 or newer, with the `rustfmt` and `clippy` components.
+- Rust 1.85 or newer, with the `rustfmt` and `clippy` components.
 - [just](https://github.com/casey/just) for the repository recipes.
 - Linux desktop builds need the `wayland`, `libxkbcommon`, `fontconfig`, `vulkan`
   (`vulkan-icd-loader`), `libx11` and `libxcb` development packages.
@@ -23,18 +23,7 @@ just package-linux # build the .deb and .rpm (needs nfpm on PATH)
 `just bench` runs a loopback transfer end to end; `just bench-core` covers hashing, the
 folder walk and offer framing.
 
-## Layout
-
-- `crates/qd-core` — protocol, discovery, sender, receiver.
-- `crates/qd` — the `qd` CLI.
-- `crates/qd-daemon` — `quicdropd`: loopback HTTP/SSE API, history, approval plumbing.
-- `crates/qd-mobile` — uniffi wrapper around the engine for the mobile app.
-- `apps/desktop` — GPUI desktop window, a workspace member.
-- `apps/mobile` — Expo app built with bun.
-- `assets/icons` — canonical packaging icons, rendered from the SVGs there by
-  `scripts/render-icons.py`.
-- `packaging` — Arch recipe, the `nfpm` definition for the Debian and RPM packages, the
-  macOS bundle metadata, the Windows installer script, the desktop entry and AppStream data.
+Layout is in the [README](README.md).
 
 ## Rules
 
