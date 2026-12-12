@@ -1,5 +1,3 @@
-//! Icons embedded in the binary so the window never depends on files on disk.
-
 use anyhow::Result;
 use gpui::{AssetSource, SharedString};
 use std::borrow::Cow;

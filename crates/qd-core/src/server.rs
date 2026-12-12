@@ -27,16 +27,12 @@ const FILE_PROGRESS_INTERVAL_MS: u64 = 100;
 /// Upper bound for the resume sidecar read from disk.
 const MAX_SIDECAR_BYTES: u64 = 1024 * 1024;
 
-/// What to do with a transfer from a device that is not in the trust store.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Policy {
-    /// Ask the user (or the embedding UI) for every unknown device.
     #[default]
     Ask,
-    /// Accept everything without asking (useful for tests and trusted networks).
     Auto,
-    /// Reject everything, trusted or not.
     Deny,
 }
 

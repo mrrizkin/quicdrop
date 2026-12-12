@@ -1,5 +1,3 @@
-//! Boots the in-process daemon and the GPUI window that fronts it.
-
 mod api;
 mod app;
 mod assets;

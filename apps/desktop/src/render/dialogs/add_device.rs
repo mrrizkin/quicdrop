@@ -7,7 +7,6 @@ use gpui::prelude::*;
 use gpui::{div, px, AnyElement, FontWeight};
 
 impl AppView {
-    // ---------------------------------------------------------------- add device
     pub fn add_device_card(
         &self,
         _window: &mut gpui::Window,

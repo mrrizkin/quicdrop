@@ -8,7 +8,6 @@ use gpui::prelude::*;
 use gpui::{div, px, Div};
 
 impl AppView {
-    // ---------------------------------------------------------------- approval
     pub fn approval_card(&self, cx: &mut gpui::Context<Self>) -> Div {
         let palette = self.palette;
         let Some(approval) = self.approvals.first().cloned() else {

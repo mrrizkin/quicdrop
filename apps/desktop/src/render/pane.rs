@@ -7,7 +7,6 @@ use gpui::{div, px, Div};
 use qd_daemon::{TransferStatus, TransferView};
 
 impl AppView {
-    // ---------------------------------------------------------------- main pane
     pub(super) fn main(&mut self, window: &mut gpui::Window, cx: &mut gpui::Context<Self>) -> Div {
         let palette = self.palette;
         let selected = self.selected_row();

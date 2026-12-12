@@ -1,5 +1,3 @@
-//! Cancellation handle shared by a host and an in-flight transfer.
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 

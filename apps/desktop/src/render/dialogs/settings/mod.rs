@@ -11,7 +11,6 @@ mod general;
 mod network;
 
 impl AppView {
-    // ---------------------------------------------------------------- settings
     pub fn settings_card(
         &self,
         pane: Pane,

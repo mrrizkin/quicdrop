@@ -1,8 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-// ---------------------------------------------------------------- preferences
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SavedAddress {
     pub addr: String,

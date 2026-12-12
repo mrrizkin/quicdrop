@@ -1,7 +1,5 @@
 use qd_daemon::{Direction, FileView, TransferStatus, TransferView};
 
-// ---------------------------------------------------------------- transfers
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
     Active,
@@ -37,7 +35,6 @@ impl Phase {
         matches!(self, Self::Active | Self::Verifying | Self::Waiting)
     }
 
-    /// Lower sorts first: work in flight, then finished transfers.
     pub fn rank(self) -> u8 {
         match self {
             Self::Active => 0,
@@ -109,14 +106,12 @@ fn file_rank(file: &FileView) -> u8 {
     }
 }
 
-/// Files that are still moving come first; byte-complete files awaiting verdict come last.
 pub fn sorted_file_indices(files: &[FileView]) -> Vec<usize> {
     let mut indices: Vec<usize> = (0..files.len()).collect();
     indices.sort_by_key(|&index| (file_rank(&files[index]), index));
     indices
 }
 
-/// A shared folder keeps its top-level directory as the first path segment of every file.
 pub fn folder_root(transfer: &TransferView) -> Option<String> {
     if transfer.files.is_empty() {
         return None;
@@ -138,7 +133,6 @@ pub fn folder_root(transfer: &TransferView) -> Option<String> {
     })
 }
 
-/// Keep the furthest progress and the terminal status from a late snapshot.
 pub fn merge_transfer_view(
     current: Option<&TransferView>,
     incoming: &TransferView,

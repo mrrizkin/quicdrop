@@ -33,7 +33,6 @@ impl ThemePref {
         }
     }
 
-    /// Whether the window should follow the desktop's colour scheme.
     pub fn is_system(self) -> bool {
         matches!(self, Self::System)
     }
@@ -147,7 +146,6 @@ impl Palette {
         }
     }
 
-    /// Stable avatar tint per device id, shared by every device rendered from the same id.
     pub fn avatar(&self, seed: &str) -> Hsla {
         let mut hue: u32 = 0;
         for byte in seed.bytes() {
@@ -185,7 +183,6 @@ impl Palette {
     }
 }
 
-/// Switch the gpui-component theme and overlay the QuicDrop tokens on top.
 pub fn apply(mode: ThemeMode, window: Option<&mut Window>, cx: &mut App) {
     let palette = Palette::for_mode(mode);
     Theme::change(mode, window, cx);

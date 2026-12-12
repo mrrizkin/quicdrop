@@ -6,7 +6,6 @@ use gpui::{div, px, Div, FontWeight};
 const SIDEBAR_W: f32 = 268.0;
 
 impl AppView {
-    // ---------------------------------------------------------------- sidebar
     pub(super) fn sidebar(&self, cx: &mut gpui::Context<Self>) -> Div {
         let palette = self.palette;
         let mut list = div()
@@ -82,7 +81,6 @@ impl AppView {
             .border_r_1()
             .border_color(palette.sep2)
             .child(
-                // brand
                 div()
                     .flex()
                     .items_center()
@@ -127,7 +125,6 @@ impl AppView {
                     ),
             )
             .child(
-                // this device
                 div()
                     .flex()
                     .items_center()

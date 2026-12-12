@@ -4,8 +4,6 @@ use crate::widgets::*;
 use gpui::prelude::*;
 use gpui::{div, px, Div, FontWeight, SharedString, Stateful};
 
-// ---------------------------------------------------------------- local widgets
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Pill {
     Primary,

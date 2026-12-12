@@ -15,8 +15,6 @@ pub(super) fn policy_wire(policy: qd_core::server::Policy) -> String {
 }
 
 impl AppView {
-    // ------------------------------------------------------------ actions
-
     pub fn toast(&mut self, message: impl Into<String>, tone: ToastTone, cx: &mut Context<Self>) {
         self.toast = Some(Toast {
             message: message.into(),

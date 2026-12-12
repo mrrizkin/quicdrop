@@ -78,7 +78,6 @@ pub struct Peer {
     pub platform: String,
     pub quic_port: u16,
     pub addr: SocketAddr,
-    /// `mdns` or `beacon`
     pub source: &'static str,
     pub last_seen: Instant,
 }
@@ -124,7 +123,6 @@ impl Drop for Discovery {
     }
 }
 
-/// Start advertising ourselves and listening for peers.
 pub async fn start(
     identity: Arc<Identity>,
     quic_port: u16,
@@ -316,7 +314,6 @@ pub async fn start(
     })
 }
 
-/// Collect peers until `timeout` elapses, deduplicated by device id.
 pub async fn collect_peers(disc: &mut Discovery, timeout: Duration) -> Vec<Peer> {
     let deadline = tokio::time::Instant::now() + timeout;
     let mut seen: HashMap<String, Peer> = HashMap::new();
@@ -505,7 +502,6 @@ fn service_info(identity: &Identity, ip: IpAddr, quic_port: u16) -> Result<Servi
         .context("mDNS service info")
 }
 
-/// Returns the fullname needed to unregister the service.
 fn register_service(
     daemon: &ServiceDaemon,
     identity: &Identity,
@@ -777,12 +773,10 @@ mod tests {
 
     #[test]
     fn stale_peer_detection() {
-        // Beacon peer expires after TTL
         assert!(!is_stale("beacon", 100, 105, 12));
         assert!(is_stale("beacon", 100, 112, 12));
         assert!(is_stale("beacon", 100, 120, 12));
 
-        // mDNS peer does not expire by TTL alone
         assert!(!is_stale("mdns", 100, 105, 12));
         assert!(!is_stale("mdns", 100, 1000, 12));
     }

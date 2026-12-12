@@ -1,5 +1,3 @@
-//! Small building blocks shared by the window and its dialogs.
-
 use crate::theme::Palette;
 use gpui::prelude::*;
 use gpui::{div, px, Div, FontWeight, Hsla, SharedString, Stateful};
@@ -80,7 +78,6 @@ pub fn divider(color: Hsla) -> Div {
     div().h(px(1.0)).w_full().bg(color)
 }
 
-/// A progress track with a filled portion; `ratio` is clamped to 0..=1.
 pub fn progress(ratio: f32, fill: Hsla, track: Hsla, height: f32) -> Div {
     let ratio = ratio.clamp(0.0, 1.0);
     div()
@@ -98,7 +95,6 @@ pub fn progress(ratio: f32, fill: Hsla, track: Hsla, height: f32) -> Div {
         )
 }
 
-/// Section caption used in the sidebar ("Devices", "Trusted").
 pub fn caption(text: impl Into<SharedString>, palette: &Palette) -> Div {
     div()
         .flex()

@@ -7,7 +7,6 @@ use std::path::Path;
 /// Upper bound for each read; small files use their own size instead.
 const HASH_BUFFER: usize = 8 * 1024 * 1024;
 
-/// Hash a file on the blocking pool.
 pub async fn hash_file(path: &Path) -> Result<String> {
     let path = path.to_path_buf();
     tokio::task::spawn_blocking(move || hash_file_sync(&path))
@@ -15,12 +14,10 @@ pub async fn hash_file(path: &Path) -> Result<String> {
         .context("hash task")?
 }
 
-/// Hash a file on the calling thread.
 pub fn hash_file_sync(path: &Path) -> Result<String> {
     Ok(hash_file_with_size_sync(path)?.1)
 }
 
-/// Hash a file and return its size in the same pass.
 pub async fn hash_file_with_size(path: &Path) -> Result<(u64, String)> {
     let path = path.to_path_buf();
     tokio::task::spawn_blocking(move || hash_file_with_size_sync(&path))

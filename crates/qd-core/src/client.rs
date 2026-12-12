@@ -1,5 +1,3 @@
-//! Sender side.
-
 use anyhow::{anyhow, bail, Context, Result};
 use bytes::{Bytes, BytesMut};
 use std::io::{Read, Seek, SeekFrom};
@@ -33,32 +31,19 @@ pub type HandshakeSink = Arc<dyn Fn(&CapturedPeer) + Send + Sync>;
 #[derive(Clone)]
 pub struct SendOpts {
     pub addr: SocketAddr,
-    /// Pinned device id of the receiver (prefix allowed). `None` accepts any peer.
     pub device_id: Option<String>,
     pub files: Vec<PathBuf>,
     pub concurrency: usize,
     pub quiet: bool,
-    /// Name announced to the receiver (defaults to the persisted device name).
     pub name: Option<String>,
-    /// Optional live progress observer for embedders.
     pub progress: Option<ProgressSink>,
-    /// Optional per-file progress observer, keyed by `FileMeta::id`.
     pub file_progress: Option<FileSink>,
-    /// Optional per-file verdict observer, called once per file when the receiver
-    /// reports a verdict.
     pub file_verdict: Option<FileVerdictSink>,
-    /// Abort the transfer when signalled.
     pub cancel: Option<Cancel>,
-    /// Identity to announce. Read from the config dir when absent.
     pub identity: Option<Arc<Identity>>,
-    /// Expanded inputs. Walked here when absent.
     pub sources: Option<Vec<SourceFile>>,
-    /// Optional hook called once the receiver approves the transfer and data begins.
-    /// Runs synchronously on the send task; must not block.
     pub on_start: Option<Arc<dyn Fn() + Send + Sync>>,
-    /// Optional slot to receive verified peer identity captured during handshake.
     pub captured_peer: Option<Arc<std::sync::Mutex<Option<CapturedPeer>>>>,
-    /// Optional callback invoked as soon as peer identity is verified during handshake.
     pub on_handshake: Option<HandshakeSink>,
 }
 
@@ -457,12 +442,10 @@ pub async fn send(opts: SendOpts) -> Result<Summary> {
     Ok(summary)
 }
 
-/// Lightweight probe to check peer reachability and identity without sending files.
 pub async fn probe(opts: SendOpts) -> Result<CapturedPeer> {
     probe_timeout(opts, Duration::from_secs(3)).await
 }
 
-/// Lightweight probe by address and expected device id.
 pub async fn probe_peer(
     addr: SocketAddr,
     expected_device_id: Option<String>,
@@ -731,7 +714,6 @@ async fn send_chunk(
     Ok(written)
 }
 
-/// Start hashing a file in the background. Every chunk of that file shares the result.
 fn start_hash(path: &Path) -> watch::Receiver<Option<HashState>> {
     let (hash_tx, hash_rx) = watch::channel::<Option<HashState>>(None);
     let path = path.to_path_buf();
@@ -742,7 +724,6 @@ fn start_hash(path: &Path) -> watch::Receiver<Option<HashState>> {
     hash_rx
 }
 
-/// Write one chunk unit on an existing stream: header, payload pieces, trailer.
 #[allow(clippy::too_many_arguments)]
 async fn write_unit(
     send: &mut quinn::SendStream,
@@ -832,9 +813,7 @@ async fn write_unit(
 }
 
 enum Ack {
-    /// The bytes reached disk; the file verdict is still pending.
     Segment,
-    /// The final answer for the whole file.
     Verdict { ok: bool, message: String },
 }
 

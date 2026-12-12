@@ -34,7 +34,6 @@ async fn api_roundtrip() -> Result<()> {
         .timeout(Duration::from_secs(10))
         .build()?;
 
-    // --- auth -------------------------------------------------------------
     let unauthorized = http.get(format!("{base}/api/status")).send().await?;
     assert_eq!(unauthorized.status(), 401);
 
@@ -49,7 +48,6 @@ async fn api_roundtrip() -> Result<()> {
     assert_eq!(status["quic_port"], quic_port);
     assert_eq!(status["pending_approvals"], 0);
 
-    // --- config -----------------------------------------------------------
     let new_out = root.path().join("other-out");
     let patched: Value = http
         .patch(format!("{base}/api/config"))
@@ -68,7 +66,6 @@ async fn api_roundtrip() -> Result<()> {
         .send()
         .await?;
 
-    // --- rename -----------------------------------------------------------
     let device_id = status["device_id"].clone();
     let short_id = status["short_id"].clone();
     let renamed: Value = http
@@ -111,7 +108,6 @@ async fn api_roundtrip() -> Result<()> {
         .await?;
     assert_eq!(response.status(), 400);
 
-    // --- trust ------------------------------------------------------------
     http.post(format!("{base}/api/trust"))
         .bearer_auth("test-token")
         .json(&json!({ "device_id": "abcdef0123456789", "name": "dad's phone" }))
@@ -136,7 +132,6 @@ async fn api_roundtrip() -> Result<()> {
         .await?;
     assert_eq!(removed["device_id"], "abcdef0123456789");
 
-    // --- outbound transfer over the API ----------------------------------
     let recv_out = root.path().join("recv");
     let mut opts = ServerOpts::new(recv_port, recv_disc, recv_out.clone());
     opts.policy = Policy::Auto;
@@ -200,7 +195,6 @@ async fn api_roundtrip() -> Result<()> {
         b"driven over http\n"
     );
 
-    // --- 0-byte outbound transfer -----------------------------------------
     let empty_src = root.path().join("empty.txt");
     std::fs::write(&empty_src, b"")?;
     let job: Value = http
@@ -242,7 +236,6 @@ async fn api_roundtrip() -> Result<()> {
     assert!(empty_transfer["duration_ms"].is_number());
     assert!(empty_transfer["avg_bps"].is_null());
 
-    // --- pin mismatch transfer over API -----------------------------------
     let bad_job: Value = http
         .post(format!("{base}/api/send"))
         .bearer_auth("test-token")
@@ -284,7 +277,6 @@ async fn api_roundtrip() -> Result<()> {
         "error must mention mismatch: {err}"
     );
 
-    // --- probe endpoint ---------------------------------------------------
     let probe_ok: Value = http
         .post(format!("{base}/api/probe"))
         .bearer_auth("test-token")
@@ -334,7 +326,6 @@ async fn api_roundtrip() -> Result<()> {
     assert!(probe_bad_addr["peer"].is_null());
     assert!(probe_bad_addr["error"].is_string());
 
-    // --- shutdown ---------------------------------------------------------
     http.post(format!("{base}/api/shutdown"))
         .bearer_auth("test-token")
         .send()

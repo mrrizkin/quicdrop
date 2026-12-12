@@ -2,8 +2,6 @@ use qd_daemon::{TransferStatus, TransferView};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-// ---------------------------------------------------------------- throughput
-
 #[derive(Debug, Clone, Copy)]
 struct Sample {
     bytes: u64,
@@ -14,7 +12,6 @@ struct Sample {
 const RATE_WINDOW: Duration = Duration::from_millis(250);
 const RATE_IDLE: Duration = Duration::from_secs(3);
 
-/// Throughput is sampled only when bytes move, so a redraw never decays the rate.
 #[derive(Debug, Default)]
 pub struct SpeedTracker {
     samples: HashMap<String, Sample>,

@@ -9,8 +9,6 @@ pub fn now_secs() -> u64 {
         .unwrap_or(0)
 }
 
-// ---------------------------------------------------------------- wire shapes
-
 #[derive(Debug, Clone, Deserialize, Default)]
 pub struct Status {
     #[serde(default)]

@@ -35,8 +35,6 @@ async fn fetch_all(rpc: &Rpc) -> Result<Snapshot> {
 }
 
 impl AppView {
-    // ------------------------------------------------------------ data flow
-
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
         let rpc = self.rpc.clone();
         cx.spawn(async move |this, cx| {

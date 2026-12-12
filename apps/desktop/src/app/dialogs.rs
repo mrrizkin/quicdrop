@@ -23,7 +23,6 @@ impl AppView {
             }
         }
     }
-    // ------------------------------------------------------------ modals
     pub fn open_add_device(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let port = if self.status.quic_port > 0 {
             self.status.quic_port.to_string()

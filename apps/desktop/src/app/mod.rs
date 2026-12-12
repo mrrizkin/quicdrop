@@ -1,5 +1,3 @@
-//! Window state and the actions that mutate it. Rendering lives in `render`.
-
 mod actions;
 mod dialogs;
 mod link;

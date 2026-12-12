@@ -60,7 +60,6 @@ impl Identity {
             .join("quicdrop")
     }
 
-    /// Derive a short, stable, human shareable device id from a certificate.
     pub fn fingerprint(cert_der: &[u8]) -> String {
         let hash = blake3::hash(cert_der);
         hex::encode(&hash.as_bytes()[..16])
@@ -129,7 +128,6 @@ impl Identity {
         self.name.get()
     }
 
-    /// Rename notifications; the payload is a generation counter.
     pub fn subscribe_name(&self) -> watch::Receiver<u64> {
         self.name.changed.subscribe()
     }

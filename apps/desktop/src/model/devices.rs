@@ -3,8 +3,6 @@ use super::*;
 use qd_daemon::PeerView;
 use std::collections::HashMap;
 
-// ---------------------------------------------------------------- device model
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Origin {
     Discovered,
@@ -52,7 +50,6 @@ pub struct Device {
     pub decline_link: bool,
 }
 
-/// One selectable row: a device reached over one route.
 #[derive(Debug, Clone)]
 pub struct Row {
     pub key: String,
@@ -73,7 +70,6 @@ impl Row {
         format!("saved:{addr}")
     }
 
-    /// What `/api/send` should address: the pinned device id when known, else the saved address.
     pub fn send_target(&self) -> String {
         if self.origin == Origin::Saved {
             self.addr.clone()
@@ -288,7 +284,6 @@ pub fn assign_sections(devices: &[Device]) -> Sections {
     sections
 }
 
-/// `host` -> `host:port`, leaving an explicit port and IPv6 literals alone.
 pub fn with_default_port(target: &str, port: u16) -> String {
     if port == 0 {
         return target.to_string();

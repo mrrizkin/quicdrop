@@ -8,7 +8,6 @@ use gpui::prelude::*;
 use gpui::{div, px, AnyElement, FontWeight};
 
 impl AppView {
-    // ---------------------------------------------------------------- linking
     pub fn link_card(
         &self,
         _window: &mut gpui::Window,

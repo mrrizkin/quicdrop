@@ -1,5 +1,3 @@
-//! Window chrome, sidebar, and the transfers list.
-
 mod dialogs;
 mod files;
 mod pane;
@@ -37,7 +35,6 @@ impl AppView {
             }))
     }
 
-    // ---------------------------------------------------------------- overlay bits
     pub(super) fn toast_overlay(&self) -> Option<Div> {
         let toast = self.toast.as_ref()?;
         let palette = self.palette;

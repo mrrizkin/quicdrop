@@ -3,8 +3,6 @@ use super::*;
 use qd_daemon::ApprovalView;
 use std::net::IpAddr;
 
-// ---------------------------------------------------------------- formatting
-
 pub fn fmt_bytes(n: u64) -> String {
     if n < 1024 {
         return format!("{n} B");

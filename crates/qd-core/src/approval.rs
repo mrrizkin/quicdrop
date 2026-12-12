@@ -11,7 +11,6 @@ use tracing::debug;
 use crate::proto::FileMeta;
 use crate::util::human_bytes;
 
-/// How long the server waits for a decision before giving up.
 pub const APPROVAL_TIMEOUT: Duration = Duration::from_secs(120);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,7 +43,6 @@ impl Decision {
     }
 }
 
-/// One pending transfer waiting for a human (or an automation policy).
 #[derive(Debug)]
 pub struct ApprovalRequest {
     pub peer_id: String,
@@ -56,7 +54,6 @@ pub struct ApprovalRequest {
 }
 
 impl ApprovalRequest {
-    /// Human readable multi-line summary used by the TTY prompt and the GUI.
     pub fn summary(&self) -> String {
         let mut out = format!(
             "\"{}\" ({}{}) wants to send {} file(s), {}",
