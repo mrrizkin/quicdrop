@@ -95,7 +95,9 @@ cargo run -p quicdrop-desktop
 
 The app is a GPUI window around an in-process `quicdropd` (loopback API on 53319); there is
 no webview. Theme tokens live in `apps/desktop/src/theme.rs` and the window icons in
-`apps/desktop/assets/icons`. Packaging icons live in `assets/icons`.
+`apps/desktop/assets/icons`, which also holds the mark the sidebar draws. Every raster icon ships
+from `scripts/render-icons.py`, which renders `assets/icons/quicdrop.svg` and
+`assets/icons/quicdrop-mark.svg` into the desktop, mobile and store icons.
 
 Peer rows show their id, and sends target the device id so the certificate is pinned. The
 Add device dialog accepts a hostname or address with an optional label and port. Tailscale
@@ -138,7 +140,7 @@ users add peers by address. Release builds go through EAS Build, whose post-inst
 - `crates/qd-mobile` — uniffi wrapper around the engine for the mobile app.
 - `apps/desktop` — GPUI desktop window.
 - `apps/mobile` — Expo app built with bun.
-- `assets/icons` — packaging icons.
+- `assets/icons` — app icon sources and the rendered packaging icons.
 - `packaging` — Arch recipe, desktop entry, AppStream data and the store listings.
 
 ## Protocol

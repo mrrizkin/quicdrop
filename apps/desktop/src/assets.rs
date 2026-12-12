@@ -13,8 +13,9 @@ macro_rules! icons {
 }
 
 icons![
-    "alert", "check", "download", "file", "folder", "inbox", "info", "laptop", "link", "monitor",
-    "moon", "phone", "plus", "search", "shield", "sliders", "stop", "sun", "trash", "upload", "x",
+    "alert", "check", "download", "file", "folder", "inbox", "info", "laptop", "link", "mark",
+    "monitor", "moon", "phone", "plus", "search", "shield", "sliders", "stop", "sun", "trash",
+    "upload", "x",
 ];
 
 pub struct Assets;

@@ -8,7 +8,7 @@ Listing text, the store icon and the app privacy answers for Google Play and the
 | `app-store-listing.md` | App Store Connect listing text, keywords, review notes. |
 | `privacy.md` | Privacy policy text; must be published at a public URL before either submission. |
 | `icon-512.png` | 512×512 listing icon for Play. Both stores take the 1024×1024 icon from `apps/mobile/assets/icon.png`. |
-| `feature-graphic.png` | 1024×500 Play feature graphic, built from the same gradient and mark as the icon. |
+| `feature-graphic.png` | 1024×500 Play feature graphic, rendered with the icon by `scripts/render-icons.py`. |
 
 Before the first submission, two things outside this repository have to exist:
 

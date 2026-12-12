@@ -19,7 +19,8 @@ just mobile-check # type-check and bundle the mobile app
 - `apps/desktop` — GPUI window, a workspace member; no webview.
 - `apps/mobile` — Expo app built with bun.
 - `assets/icons/` — canonical packaging icons (`128x128.png`, `128x128@2x.png`, `icon.png`,
-  `icon.ico`, `icon.icns`).
+  `icon.ico`, `icon.icns`), rendered from `quicdrop.svg` and `quicdrop-mark.svg` by
+  `scripts/render-icons.py`.
 - `packaging/` — PKGBUILD under `arch/`, the `nfpm` definition for the Debian and RPM
   packages under `linux/`, the macOS `Info.plist`, the Windows Inno Setup script, and the
   Play/App Store listings under `store/`.

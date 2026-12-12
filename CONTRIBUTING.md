@@ -31,7 +31,8 @@ folder walk and offer framing.
 - `crates/qd-mobile` — uniffi wrapper around the engine for the mobile app.
 - `apps/desktop` — GPUI desktop window, a workspace member.
 - `apps/mobile` — Expo app built with bun.
-- `assets/icons` — canonical packaging icons.
+- `assets/icons` — canonical packaging icons, rendered from the SVGs there by
+  `scripts/render-icons.py`.
 - `packaging` — Arch recipe, the `nfpm` definition for the Debian and RPM packages, the
   macOS bundle metadata, the Windows installer script, the desktop entry and AppStream data.
 

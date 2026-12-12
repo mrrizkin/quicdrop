@@ -99,9 +99,11 @@ impl AppView {
                             .rounded(px(6.0))
                             .bg(palette.accent)
                             .text_color(palette.accent_ink)
-                            .text_size(px(12.5))
-                            .font_weight(FontWeight::BOLD)
-                            .child("Q"),
+                            .child(crate::widgets::icon(
+                                "icons/mark.svg",
+                                15.0,
+                                palette.accent_ink,
+                            )),
                     )
                     .child(
                         div()
