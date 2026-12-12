@@ -23,8 +23,6 @@ just package-linux # build the .deb and .rpm (needs nfpm on PATH)
 `just bench` runs a loopback transfer end to end; `just bench-core` covers hashing, the
 folder walk and offer framing.
 
-Layout is in the [README](README.md).
-
 ## Rules
 
 - Run `just verify` before sending a change. CI additionally runs a fmt check, clippy and

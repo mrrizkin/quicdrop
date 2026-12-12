@@ -45,17 +45,6 @@ sudo pacman -U quicdrop-<version>-1-x86_64.pkg.tar.zst
 Built on Ubuntu 22.04, so glibc 2.35 or newer. The Arch package comes from
 `packaging/arch/PKGBUILD`.
 
-## Layout
-
-- `crates/qd-core` — protocol, discovery, sender, receiver. Behavior lives here.
-- `crates/qd` — the `qd` CLI.
-- `crates/qd-daemon` — `quicdropd`, loopback HTTP/SSE on 53319.
-- `crates/qd-mobile` — uniffi wrapper for the Expo app.
-- `apps/desktop` — GPUI window; `cargo run -p quicdrop-desktop`.
-- `apps/mobile` — Expo app; see `apps/mobile/README.md`.
-- `assets/icons` — icon sources rendered by `scripts/render-icons.py`.
-- `packaging` — Arch recipe, desktop entry, AppStream data, store text.
-
 Wire format: ALPN `quicdrop/1` on UDP 53320, discovery on 53321, frames in
 `crates/qd-core/src/proto.rs`.
 
