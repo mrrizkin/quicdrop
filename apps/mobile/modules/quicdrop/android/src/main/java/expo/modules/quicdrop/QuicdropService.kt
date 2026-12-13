@@ -8,6 +8,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -91,6 +93,18 @@ class QuicdropService : Service() {
     )
   }
 
+  /** The launcher icon, so the notification matches the app in the app list. */
+  private val largeIcon: Bitmap? by lazy {
+    runCatching {
+      val icon = packageManager.getApplicationIcon(packageName)
+      Bitmap.createBitmap(LARGE_ICON_PX, LARGE_ICON_PX, Bitmap.Config.ARGB_8888).also { bitmap ->
+        val canvas = Canvas(bitmap)
+        icon.setBounds(0, 0, LARGE_ICON_PX, LARGE_ICON_PX)
+        icon.draw(canvas)
+      }
+    }.getOrNull()
+  }
+
   private fun refresh() {
     val base = base ?: return
     val token = token ?: return
@@ -163,6 +177,7 @@ class QuicdropService : Service() {
     }
     val notification = builder
       .setSmallIcon(R.drawable.ic_quicdrop_notification)
+      .setLargeIcon(largeIcon)
       .setColor(NOTIFICATION_COLOR)
       .setContentTitle("QuicDrop")
       .setContentText(text)
@@ -181,6 +196,7 @@ class QuicdropService : Service() {
     }
     return builder
       .setSmallIcon(R.drawable.ic_quicdrop_notification)
+      .setLargeIcon(largeIcon)
       .setColor(NOTIFICATION_COLOR)
       .setContentTitle("QuicDrop")
       .setContentText(text)
@@ -234,6 +250,7 @@ class QuicdropService : Service() {
     private const val TIMEOUT_MS = 1500
     private const val SEEN_LIMIT = 200
     private const val NOTIFICATION_COLOR = 0xFF38C789.toInt()
+    private const val LARGE_ICON_PX = 192
 
     fun openIntent(context: Context): PendingIntent? {
       val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
