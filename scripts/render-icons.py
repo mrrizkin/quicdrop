@@ -19,6 +19,8 @@ FONT = "URW Gothic"
 
 MARK_W, MARK_H = 327.0, 382.0
 GLYPH_RATIO = 0.586
+TILE = "#38C789"
+INK = "#061A12"
 
 
 def mark_group(size: float, ratio: float, color: str) -> str:
@@ -33,28 +35,19 @@ def mark_group(size: float, ratio: float, color: str) -> str:
     )
 
 
-def gradient(x: float, y: float, to: float) -> str:
-    return (
-        f'<linearGradient id="tile" x1="{x}" y1="{y}" x2="{to}" y2="{to}" '
-        'gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="#1C4436"/><stop offset="1" stop-color="#38C789"/>'
-        "</linearGradient>"
-    )
-
-
-def svg(size: int, body: str, defs: str = "") -> str:
+def svg(size: int, body: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
-        f'viewBox="0 0 {size} {size}" fill="none"><defs>{defs}</defs>{body}</svg>'
+        f'viewBox="0 0 {size} {size}" fill="none">{body}</svg>'
     )
 
 
 def tile(size: float, x: float = 0, y: float = 0) -> str:
-    """The rounded tile with its own gradient and the ink mark."""
+    """The rounded tile and the ink mark."""
     radius = 0.195 * size
     return (
-        f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{radius:.3f}" fill="url(#tile)"/>'
-        + f'<g transform="translate({x} {y})">{mark_group(size, GLYPH_RATIO, "#061A12")}</g>'
+        f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{radius:.3f}" fill="{TILE}"/>'
+        + f'<g transform="translate({x} {y})">{mark_group(size, GLYPH_RATIO, INK)}</g>'
     )
 
 
@@ -86,18 +79,17 @@ def write(image: Image.Image, path: Path) -> None:
 
 
 def app_icon(size: int) -> Image.Image:
-    return render(svg(size, tile(size), gradient(0, 0, size)), size)
+    return render(svg(size, tile(size)), size)
 
 
 def splash(size: int) -> Image.Image:
     """The bare mark, drawn over the launch screen colour."""
-    return render(svg(size, mark_group(size, 0.62, "#38C789")), size)
+    return render(svg(size, mark_group(size, 0.62, TILE)), size)
 
 
 def backdrop(size: int) -> Image.Image:
-    """The bare gradient, for Android's adaptive icon background layer."""
-    rect = f'<rect width="{size}" height="{size}" fill="url(#tile)"/>'
-    return render(svg(size, rect, gradient(0, 0, size)), size)
+    """The bare tile colour, for Android's adaptive icon background layer."""
+    return render(svg(size, f'<rect width="{size}" height="{size}" fill="{TILE}"/>'), size)
 
 
 def feature_graphic() -> Image.Image:
@@ -106,8 +98,7 @@ def feature_graphic() -> Image.Image:
     source = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" fill="none">'
-        f"<defs>{gradient(0, 0, width)}</defs>"
-        f'<rect width="{width}" height="{height}" fill="url(#tile)"/>'
+        f'<rect width="{width}" height="{height}" fill="{INK}"/>'
         f"{tile(graphic_tile, 96, 120)}"
         f'<text font-family="{FONT}" font-weight="bold" font-size="81.3" fill="#FFFFFF" '
         'x="423" y="263">QuicDrop</text>'
@@ -140,7 +131,7 @@ def main() -> None:
     write(app_icon(48), mobile / "favicon.png")
     write(backdrop(1024), mobile / "android-icon-background.png")
     write(
-        render(svg(1024, mark_group(1024, GLYPH_RATIO, "#061A12")), 1024),
+        render(svg(1024, mark_group(1024, GLYPH_RATIO, INK)), 1024),
         mobile / "android-icon-foreground.png",
     )
     write(
