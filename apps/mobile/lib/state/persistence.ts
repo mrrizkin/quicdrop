@@ -2,7 +2,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { SavedAddress } from '../types';
+import type { Policy, SavedAddress } from '../types';
 
 export const SAVED_KEY = 'quicdrop.saved.v1';
 
@@ -13,6 +13,26 @@ export async function loadSaved(): Promise<SavedAddress[] | null> {
   } catch {
     // A corrupt preferences blob falls back to an empty list.
     return null;
+  }
+}
+
+export const POLICY_KEY = 'quicdrop.policy.v1';
+
+/** The daemon starts with whatever the user last chose, not the default every time. */
+export async function loadPolicy(): Promise<Policy | null> {
+  try {
+    const raw = await AsyncStorage.getItem(POLICY_KEY);
+    return raw === 'ask' || raw === 'auto' || raw === 'deny' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function persistPolicy(policy: Policy): Promise<void> {
+  try {
+    await AsyncStorage.setItem(POLICY_KEY, policy);
+  } catch {
+    // Persistence is best-effort; the choice still holds for this session.
   }
 }
 

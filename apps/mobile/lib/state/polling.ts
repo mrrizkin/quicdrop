@@ -26,6 +26,10 @@ export function usePolling({ backendRef, activeRef, load, onSaved, onDemo, onErr
     let timer: ReturnType<typeof setTimeout> | null = null;
     let running = false;
 
+    const fail = (cause: unknown) => {
+      if (alive) onError(cause instanceof Error ? cause.message : String(cause));
+    };
+
     const tick = async () => {
       if (!alive) return;
       const backend = backendRef.current;
@@ -34,7 +38,7 @@ export function usePolling({ backendRef, activeRef, load, onSaved, onDemo, onErr
         try {
           await load(backend);
         } catch (cause) {
-          onError(cause instanceof Error ? cause.message : String(cause));
+          fail(cause);
         } finally {
           running = false;
         }
@@ -42,6 +46,16 @@ export function usePolling({ backendRef, activeRef, load, onSaved, onDemo, onErr
       const delay = activeRef.current > 0 ? FAST_POLL : SLOW_POLL;
       if (alive) timer = setTimeout(tick, delay);
     };
+
+    // The engine learns about visibility from the activity itself, so a transfer that finishes
+    // while the app is away is picked up here once it returns.
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') return;
+      const backend = backendRef.current;
+      if (backend && alive) {
+        load(backend).catch(fail);
+      }
+    });
 
     (async () => {
       const saved = await loadSaved();
@@ -55,7 +69,7 @@ export function usePolling({ backendRef, activeRef, load, onSaved, onDemo, onErr
         onDemo(backend.kind === 'demo');
         await load(backend);
       } catch (cause) {
-        if (alive) onError(cause instanceof Error ? cause.message : String(cause));
+        fail(cause);
       }
       if (alive) timer = setTimeout(tick, SLOW_POLL);
     })();
@@ -63,6 +77,7 @@ export function usePolling({ backendRef, activeRef, load, onSaved, onDemo, onErr
     return () => {
       alive = false;
       if (timer) clearTimeout(timer);
+      subscription.remove();
     };
   }, [load, onDemo, onError, onSaved]);
 }

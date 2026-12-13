@@ -7,7 +7,7 @@ import { useCallback } from 'react';
 import type { Backend } from '../api';
 import type { Policy, SavedAddress, TrustedPeer } from '../types';
 import type { DeviceRow } from './devices';
-import { persistSaved as writeSaved } from './persistence';
+import { persistPolicy, persistSaved as writeSaved } from './persistence';
 
 function withPort(addr: string, port: number): string {
   const target = addr.trim();
@@ -220,6 +220,9 @@ export function useActions({
             out_dir: patch.outDir,
           });
         });
+        if (patch.policy) {
+          await persistPolicy(patch.policy);
+        }
       });
     },
     [guard, run],

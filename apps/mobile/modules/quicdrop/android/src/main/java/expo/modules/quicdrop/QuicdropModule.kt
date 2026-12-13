@@ -1,45 +1,58 @@
 package expo.modules.quicdrop
 
-import android.content.Context
-import android.net.wifi.WifiManager
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import org.json.JSONObject
 import uniffi.qd_mobile.MobileConfig
-import uniffi.qd_mobile.start as startDaemon
-import uniffi.qd_mobile.stop as stopDaemon
 
 class QuicdropStartFailed(message: String) : CodedException(message)
 
 /**
- * Owns the Rust daemon: mDNS needs a multicast lock, and the daemon must outlive a reload of
- * the JavaScript bundle. The app talks to it over loopback HTTP with the returned token.
+ * Exposes the Rust daemon to JavaScript. The daemon itself is owned by [QuicdropEngine], which
+ * keeps it alive for exactly as long as the app is visible or a transfer is running.
  */
 class QuicdropModule : Module() {
-  private var multicastLock: WifiManager.MulticastLock? = null
-
-  private fun acquireMulticastLock() {
-    if (multicastLock != null) return
-    val context: Context = appContext.reactContext ?: return
-    val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return
-    multicastLock = wifi.createMulticastLock("quicdrop-mdns").apply {
-      setReferenceCounted(false)
-      acquire()
+  /** The activity callbacks arrive the moment the system pauses the app, unlike a JS event. */
+  private val lifecycle = object : Application.ActivityLifecycleCallbacks {
+    override fun onActivityResumed(activity: Activity) {
+      QuicdropEngine.setVisible(activity.applicationContext, true)
     }
+
+    override fun onActivityPaused(activity: Activity) {
+      QuicdropEngine.setVisible(activity.applicationContext, false)
+    }
+
+    override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+    override fun onActivityStarted(activity: Activity) = Unit
+    override fun onActivityStopped(activity: Activity) = Unit
+    override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+    override fun onActivityDestroyed(activity: Activity) = Unit
   }
 
-  private fun releaseMulticastLock() {
-    multicastLock?.let { if (it.isHeld) it.release() }
-    multicastLock = null
+  private var watching = false
+
+  private fun application(): Application? =
+    appContext.reactContext?.applicationContext as? Application
+
+  private fun watchActivities() {
+    if (watching) return
+    val app = application()
+    if (app == null) return
+    app.registerActivityLifecycleCallbacks(lifecycle)
+    watching = true
   }
 
   override fun definition() = ModuleDefinition {
     Name("Quicdrop")
 
     AsyncFunction("start") { configJson: String ->
+      val context = appContext.reactContext ?: throw QuicdropStartFailed("no app context")
+      watchActivities()
       val json = JSONObject(configJson)
-      acquireMulticastLock()
       val config = MobileConfig(
         outDir = json.getString("outDir"),
         name = json.optString("name", ""),
@@ -47,18 +60,19 @@ class QuicdropModule : Module() {
         configDir = json.optString("configDir").ifEmpty { null },
       )
       try {
-        val daemon = startDaemon(config)
-        appContext.reactContext?.let { context ->
-          QuicdropService.start(context, "http://${daemon.addr}", daemon.token)
-        }
+        val (addr, token) = QuicdropEngine.start(context, config)
         JSONObject()
-          .put("addr", daemon.addr)
-          .put("token", daemon.token)
+          .put("addr", addr)
+          .put("token", token)
           .put("outDir", config.outDir)
           .toString()
       } catch (error: Exception) {
         throw QuicdropStartFailed(error.message ?: "cannot start the daemon")
       }
+    }
+
+    AsyncFunction("stop") {
+      appContext.reactContext?.let { QuicdropEngine.shutdown(it) }
     }
 
     // Received files leave the sandbox through Download/QuicDrop; see Downloads.kt.
@@ -88,16 +102,12 @@ class QuicdropModule : Module() {
       Storage.requestAllFilesAccess(context)
     }
 
-    AsyncFunction("stop") {
-      stopDaemon()
-      releaseMulticastLock()
-      appContext.reactContext?.let { QuicdropService.stop(it) }
-    }
-
     OnDestroy {
-      stopDaemon()
-      releaseMulticastLock()
-      appContext.reactContext?.let { QuicdropService.stop(it) }
+      if (watching) {
+        application()?.unregisterActivityLifecycleCallbacks(lifecycle)
+        watching = false
+      }
+      appContext.reactContext?.let { QuicdropEngine.shutdown(it) }
     }
   }
 }

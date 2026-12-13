@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -20,11 +21,12 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 /**
- * Keeps the process resident while the screen is off.
+ * Keeps the process resident while a transfer is still moving and the app is in the background.
  *
  * Android freezes a plain backgrounded app, which stops QUIC streams mid-transfer. A data-sync
  * foreground service is the supported way to keep them going; the notification doubles as
- * progress reporting so the user never has to reopen the app to check.
+ * progress reporting so the user never has to reopen the app to check. The engine stops this
+ * service as soon as the last transfer ends, so nothing keeps running behind a closed app.
  *
  * The service only reports: the daemon owns every transfer and the loopback API is the only
  * channel it talks through.
@@ -51,9 +53,15 @@ class QuicdropService : Service() {
     base = addr
     token = secret
     ensureChannels(this)
-    promoteToForeground(notification("Listening for nearby devices"))
+    promoteToForeground(notification("Transfer in progress"))
     startPolling()
     return START_NOT_STICKY
+  }
+
+  override fun onTaskRemoved(rootIntent: Intent?) {
+    QuicdropEngine.shutdown(applicationContext)
+    stopSelf()
+    super.onTaskRemoved(rootIntent)
   }
 
   override fun onDestroy() {
@@ -107,6 +115,8 @@ class QuicdropService : Service() {
 
     val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
     manager.notify(NOTIFICATION_ID, notification(summary(running)))
+
+    if (running.isEmpty()) stopSelf()
   }
 
   private fun summary(running: List<JSONObject>): String {
@@ -153,6 +163,7 @@ class QuicdropService : Service() {
     }
     val notification = builder
       .setSmallIcon(R.drawable.ic_quicdrop_notification)
+      .setColor(NOTIFICATION_COLOR)
       .setContentTitle("QuicDrop")
       .setContentText(text)
       .setAutoCancel(true)
@@ -170,6 +181,7 @@ class QuicdropService : Service() {
     }
     return builder
       .setSmallIcon(R.drawable.ic_quicdrop_notification)
+      .setColor(NOTIFICATION_COLOR)
       .setContentTitle("QuicDrop")
       .setContentText(text)
       .setOngoing(true)
@@ -221,6 +233,7 @@ class QuicdropService : Service() {
     private const val POLL_SECONDS = 2L
     private const val TIMEOUT_MS = 1500
     private const val SEEN_LIMIT = 200
+    private const val NOTIFICATION_COLOR = 0xFF38C789.toInt()
 
     fun openIntent(context: Context): PendingIntent? {
       val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
@@ -255,15 +268,23 @@ class QuicdropService : Service() {
       manager.createNotificationChannel(events)
     }
 
+    private const val TAG = "QuicDropService"
+
     /** Starts or refreshes the service; safe to call on every daemon start. */
     fun start(context: Context, addr: String, token: String) {
       val intent = Intent(context, QuicdropService::class.java)
         .putExtra(EXTRA_ADDR, addr)
         .putExtra(EXTRA_TOKEN, token)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        context.startForegroundService(intent)
-      } else {
-        context.startService(intent)
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          context.startForegroundService(intent)
+        } else {
+          context.startService(intent)
+        }
+      } catch (error: Exception) {
+        // Android 12+ can refuse a foreground service from the background. The daemon stays up
+        // either way; the notification is only there to keep the process from being frozen.
+        Log.w(TAG, "cannot keep a transfer running in the background", error)
       }
     }
 

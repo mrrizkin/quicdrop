@@ -5,6 +5,7 @@ import { requireNativeModule, type NativeModule } from 'expo-modules-core';
 
 import { HttpBackend, type Backend } from './api';
 import { loadSaveTarget } from './downloads';
+import { loadPolicy } from './state/persistence';
 import { DemoBackend } from './demo';
 import { ensureNotificationPermission } from './notifications';
 
@@ -46,20 +47,30 @@ export function stateDirectory(): string {
 }
 
 let current: Backend | null = null;
+let opening: Promise<Backend> | null = null;
 
 export async function createBackend(options?: { name?: string; policy?: string }): Promise<Backend> {
   if (current) return current;
+  if (opening) return opening;
+  opening = openBackend(options).finally(() => {
+    opening = null;
+  });
+  return opening;
+}
+
+async function openBackend(options?: { name?: string; policy?: string }): Promise<Backend> {
   const native = nativeModule();
   let backend: Backend;
   if (native) {
     // A foreground service needs a visible notification, so ask before it starts.
     await ensureNotificationPermission().catch(() => undefined);
     const outDir = downloadDirectory();
+    const stored = await loadPolicy();
     const config = {
       outDir,
       // An empty name lets the engine mint and remember a name like "Brave Otter".
       name: options?.name || '',
-      policy: options?.policy || 'ask',
+      policy: options?.policy || stored || 'ask',
       configDir: stateDirectory(),
     };
     const raw = await native.start(JSON.stringify(config));
