@@ -89,6 +89,11 @@ def app_icon(size: int) -> Image.Image:
     return render(svg(size, tile(size), gradient(0, 0, size)), size)
 
 
+def splash(size: int) -> Image.Image:
+    """The bare mark, drawn over the launch screen colour."""
+    return render(svg(size, mark_group(size, 0.62, "#38C789")), size)
+
+
 def backdrop(size: int) -> Image.Image:
     """The bare gradient, for Android's adaptive icon background layer."""
     rect = f'<rect width="{size}" height="{size}" fill="url(#tile)"/>'
@@ -131,7 +136,7 @@ def main() -> None:
 
     mobile = ROOT / "apps" / "mobile" / "assets"
     write(app_icon(1024), mobile / "icon.png")
-    write(app_icon(1024), mobile / "splash-icon.png")
+    write(splash(1024), mobile / "splash-icon.png")
     write(app_icon(48), mobile / "favicon.png")
     write(backdrop(1024), mobile / "android-icon-background.png")
     write(

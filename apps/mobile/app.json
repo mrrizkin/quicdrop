@@ -57,6 +57,19 @@
             "deploymentTarget": "16.4"
           }
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0B0B0E",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0B0B0E"
+          }
+        }
       ]
     ],
     "scheme": "quicdrop",
