@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
-    "typescript": "~7.0.0"
+    "typescript": "~7.1.0"
   },
   "scripts": {
     "android": "expo run:android",
