@@ -14,7 +14,7 @@ tracing.workspace = true
 quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring", "log"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "logging"] }
 rcgen = { version = "0.14.10", features = ["pem"] }
-mdns-sd = "0.22.1"
+mdns-sd = "0.23.0"
 if-addrs = "0.16"
 socket2 = "0.6.5"
 postcard = { version = "1.2", features = ["use-std"] }
